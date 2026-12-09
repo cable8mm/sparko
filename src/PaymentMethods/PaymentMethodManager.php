@@ -25,8 +25,6 @@ class PaymentMethodManager
 
     public function replace(BillableEntity $billable, string $billingKey, string $customerId, string $issueName): BillingKey
     {
-        $billable = $this->model($billable);
-
         $info = $this->gateway->billingKeyInfo($billingKey);
 
         if ($info->status !== 'ISSUED') {
@@ -37,40 +35,54 @@ class PaymentMethodManager
             throw ValidationException::withMessages(['customer_id' => 'The customer does not match the confirmed billing key.']);
         }
 
-        $previousIssueId = SparkoSubscription::query()
-            ->where('billable_type', $billable->getMorphClass())
-            ->where('billable_id', (string) $billable->getKey())
-            ->whereNotIn('status', self::ENDED_STATUSES)
-            ->value('billing_key_issue_id');
-
-        $previous = is_string($previousIssueId)
-            ? BillingKey::query()
-                ->where('billable_type', $billable->getMorphClass())
-                ->where('billable_id', (string) $billable->getKey())
-                ->where('issue_id', $previousIssueId)
-                ->first()
-            : null;
-
-        $new = $this->registry->createPending($billable, $customerId, $issueName);
+        $new = $this->registry->createPending($this->model($billable), $customerId, $issueName);
         $this->registry->markIssued($new, $billingKey, CarbonImmutable::now());
 
-        if ($previous instanceof BillingKey && $previous->status !== 'DELETED') {
-            $plain = $this->registry->plainKey($previous);
-
-            if ($plain !== null) {
-                $this->gateway->deleteBillingKey($plain, 'replaced');
-            }
-
-            $this->registry->markDeleted($previous, CarbonImmutable::now());
-        }
-
-        SparkoSubscription::query()
-            ->where('billable_type', $billable->getMorphClass())
-            ->where('billable_id', (string) $billable->getKey())
-            ->whereNotIn('status', self::ENDED_STATUSES)
-            ->update(['billing_key_issue_id' => $new->issue_id]);
+        $this->completeIssued($billable, $new);
 
         return $new;
+    }
+
+    /**
+     * Point the non-ended subscription at a newly issued billing key and
+     * delete the key it replaces. Without a subscription the issued key is
+     * simply held for the next subscription start.
+     */
+    public function completeIssued(BillableEntity $billable, BillingKey $new): void
+    {
+        $model = $this->model($billable);
+
+        $subscription = SparkoSubscription::query()
+            ->where('billable_type', $model->getMorphClass())
+            ->where('billable_id', (string) $model->getKey())
+            ->whereNotIn('status', self::ENDED_STATUSES)
+            ->first();
+
+        if ($subscription === null) {
+            return;
+        }
+
+        $previousIssueId = (string) $subscription->billing_key_issue_id;
+
+        if ($previousIssueId !== '' && $previousIssueId !== $new->issue_id) {
+            $previous = BillingKey::query()
+                ->where('billable_type', $model->getMorphClass())
+                ->where('billable_id', (string) $model->getKey())
+                ->where('issue_id', $previousIssueId)
+                ->first();
+
+            if ($previous instanceof BillingKey && $previous->status !== 'DELETED') {
+                $plain = $this->registry->plainKey($previous);
+
+                if ($plain !== null) {
+                    $this->gateway->deleteBillingKey($plain, 'replaced');
+                }
+
+                $this->registry->markDeleted($previous, CarbonImmutable::now());
+            }
+        }
+
+        $subscription->update(['billing_key_issue_id' => $new->issue_id]);
     }
 
     public function remove(BillableEntity $billable, string $issueId): void

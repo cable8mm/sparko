@@ -14,11 +14,13 @@ class FakeBillingKeyGateway implements BillingKeyGateway
 
     public bool $failDeletes = false;
 
+    public string $customerId = 'customer-1';
+
     public function assertConfigured(): void {}
 
     public function billingKeyInfo(#[\SensitiveParameter] string $billingKey): GatewayBillingKey
     {
-        return new GatewayBillingKey('ISSUED', 'customer-1', null);
+        return new GatewayBillingKey('ISSUED', $this->customerId, null);
     }
 
     public function deleteBillingKey(#[\SensitiveParameter] string $billingKey, string $reason): void

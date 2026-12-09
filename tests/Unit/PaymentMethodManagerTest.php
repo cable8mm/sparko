@@ -97,4 +97,39 @@ class PaymentMethodManagerTest extends TestCase
         $this->assertSame('DELETED', $key->fresh()->status);
         $this->assertContains('plain', $this->fakeGateway->deleted);
     }
+
+    public function test_complete_issued_points_the_subscription_at_the_new_key_without_creating_one(): void
+    {
+        $user = User::factory()->create();
+        $old = $this->key($user, 'bk-old', 'old-plain');
+        $new = $this->key($user, 'bk-new', 'new-plain');
+        SparkoSubscription::query()->create([
+            'billable_type' => $user->getMorphClass(),
+            'billable_id' => (string) $user->getKey(),
+            'plan_id' => 'pro',
+            'billing_interval' => 'monthly',
+            'renewal_amount' => 10000,
+            'seat_quantity' => 1,
+            'credit_balance' => 0,
+            'billing_key_issue_id' => $old->issue_id,
+            'status' => 'ACTIVE',
+        ]);
+
+        app(PaymentMethodManager::class)->completeIssued($user, $new);
+
+        $this->assertSame($new->issue_id, SparkoSubscription::query()->sole()->billing_key_issue_id);
+        $this->assertSame('DELETED', $old->fresh()->status);
+        $this->assertContains('old-plain', $this->fakeGateway->deleted);
+    }
+
+    public function test_complete_issued_without_a_subscription_only_holds_the_key(): void
+    {
+        $user = User::factory()->create();
+        $new = $this->key($user, 'bk-held', 'held-plain');
+
+        app(PaymentMethodManager::class)->completeIssued($user, $new);
+
+        $this->assertSame('ISSUED', $new->fresh()->status);
+        $this->assertSame([], $this->fakeGateway->deleted);
+    }
 }
