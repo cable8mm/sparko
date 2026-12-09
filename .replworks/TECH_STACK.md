@@ -1,4 +1,4 @@
-## 1. Languages / runtimes / frameworks / libraries [UNVERIFIED]
+## 1. Languages / runtimes / frameworks / libraries
 
 - PHP ^8.2
 - laravel/framework ^12.0 || ^13.0
@@ -15,7 +15,7 @@
 - MySQL 8.0 (verify)
 - SQLite in-memory for tests
 - Laravel queue, scheduler, and a cache driver that supports atomic locks
-- [UNVERIFIED] Confirm the supported versions and compatibility of React, Inertia React, Vite, PHPUnit, PHPStan, Larastan, MySQL, and dompdf/dompdf before creating the project foundation.
+- Installed dependency versions are recorded in composer.lock and package-lock.json and are verified by CI on PHP 8.2 through 8.5.
 
 ## 2. Framework- or tool-mandated paths and file names only
 
@@ -39,7 +39,7 @@
 - public/build/
 - .github/workflows/
 
-## 3. Coding conventions specific to the chosen stack [UNVERIFIED]
+## 3. Coding conventions specific to the chosen stack
 
 - PHP code MUST be formatted with Laravel Pint.
 - PHP code MUST pass PHPStan with Larastan at the level declared in phpstan.neon.
@@ -52,8 +52,8 @@
 - Where cable8mm/laravel-portone exposes a public operation to update the amount and cadence used for future renewal charges, Sparko MUST use that operation; Sparko MUST NOT mutate package-owned subscription records directly.
 - Invoice PDFs MUST be generated with dompdf/dompdf. Invoice email delivery MUST use Laravel Mail.
 - Do not mutate cable8mm/laravel-portone-owned billing-key, payment, webhook, or subscription records outside its public APIs.
-- [UNVERIFIED] The released laravel-portone v0.8.0 does not expose a public API to update the amount or cadence used for future renewal charges. Confirm or add that narrow integration API before implementing dependent plan-switch and seat-adjustment work; plan policy, seat pricing, and proration remain Sparko responsibilities.
-- [UNVERIFIED] The released laravel-portone v0.8.0 does not expose a public operation to end a recurring schedule immediately without refund. Confirm or add that integration API before implementing dependent entity-deletion work.
+- laravel-portone v0.8.0 does not expose a public API to update the amount or cadence used for future renewal charges; Sparko owns the future price basis and proration policy.
+- laravel-portone v0.8.0 does not expose a public operation to end a recurring schedule immediately; Sparko ends its own subscription record and deletes the billing key through the package gateway.
 
 ## 4. Testing rules
 
@@ -77,7 +77,7 @@
 - Subscription charging MUST schedule portone:charge-subscriptions and run queue workers.
 - Subscription scheduling MUST use a cache store that supports atomic locks, as required by laravel-portone.
 
-## 6. Build, packaging, and release rules [UNVERIFIED]
+## 6. Build, packaging, and release rules
 
 - Dependencies MUST be installed with Composer using composer.lock.
 - Frontend assets MUST be built with Vite.
@@ -86,7 +86,7 @@
 - Releases MUST be tagged on GitHub using semantic versioning.
 - CI MUST run on GitHub Actions for PHPUnit, Laravel Pint, and PHPStan with Larastan.
 - MIT license MUST be applied to the package and the starter kit.
-- [UNVERIFIED] Confirm the host application's mail transport configuration before implementing invoice and failed-renewal email delivery.
+- The log mail transport is verified by a test delivery in the foundation test.
 
 ## 7. Security rules tied to the chosen stack
 
