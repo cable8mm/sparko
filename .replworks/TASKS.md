@@ -164,3 +164,22 @@
     - Every test that exists before this task passes unchanged.
     - No behavior defined in PRODUCT_SPEC.md changes.
     - Unit tests pass.
+
+- [ ] T-018 Extract Sparko into an installable package
+  - Satisfies: TECH_STACK.md sections 2, 3, and 6
+  - External boundary: no
+  - Acceptance criteria:
+    - The package is a Composer library whose service provider registers routes, views, migrations, configuration, and portal assets from the package directories.
+    - The portal page renders its bundled portal stylesheet and script from the published asset location, and needs no host application frontend build.
+    - A sparko:install command publishes configuration, migrations, views, and portal assets and reports the remaining host-application steps.
+    - The repository test suite passes against a host application whose billable entity implements the package contract.
+    - Unit tests pass.
+
+- [ ] T-019 Create the sparko-example application
+  - Satisfies: TECH_STACK.md section 6
+  - External boundary: no
+  - Acceptance criteria:
+    - A fresh host application installs the package from a Composer repository and passes sparko:install without editing package files.
+    - The installed package serves the portal for a billable entity with seeded plans and a seeded promotion code.
+    - The example application's own test suite passes after a fresh dependency install.
+    - The example application contains no copy of package source.
