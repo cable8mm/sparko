@@ -162,6 +162,15 @@
   - a valid code -> the code is attached to the subscription.
   - an invalid code -> billing state is unchanged.
 
+## Design Brief
+
+- Platform guideline: Korean fintech web conventions of Toss.
+- Concept: a quiet and precise billing console that gathers the current subscription on one screen and keeps marketing decoration out.
+- Tone of voice: formal Korean (합니다체), factual, with no exclamation marks.
+- Visual mood: calm and high contrast, generous whitespace, a single accent color reserved for the primary action.
+- References: the structure of the Stripe customer portal and the visual language of Toss.
+- Avoid: gradient hero sections, marketing illustrations, emoji, decorative animation.
+
 ## Functional Requirements
 
 ### Access and billable entity
