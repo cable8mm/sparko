@@ -12,18 +12,27 @@ class InstallCommand extends Command
 
     protected $description = 'Publish the Sparko configuration, migrations, views, and portal assets.';
 
-    public function handle(): int
+    /**
+     * The vendor:publish tags the installer runs, in order.
+     *
+     * @return array<string, string>
+     */
+    public static function publishTags(): array
     {
-        $force = (bool) $this->option('force');
-
-        $tags = [
+        return [
             'sparko-config' => 'configuration',
+            'portone-migrations' => 'PortOne migrations',
             'sparko-migrations' => 'migrations',
             'sparko-views' => 'views',
             'sparko-assets' => 'portal assets',
         ];
+    }
 
-        foreach ($tags as $tag => $label) {
+    public function handle(): int
+    {
+        $force = (bool) $this->option('force');
+
+        foreach (self::publishTags() as $tag => $label) {
             $this->components->task($label, function () use ($tag, $force): void {
                 $this->callSilently('vendor:publish', array_filter([
                     '--tag' => $tag,

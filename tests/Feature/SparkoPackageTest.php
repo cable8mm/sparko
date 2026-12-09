@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Cable8mm\Sparko\Console\Commands\InstallCommand;
 use Cable8mm\Sparko\SparkoServiceProvider;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,17 @@ class SparkoPackageTest extends TestCase
 
         $this->assertArrayHasKey('sparko:install', $commands);
         $this->assertArrayHasKey('sparko:charge-renewals', $commands);
+    }
+
+    public function test_the_installer_publishes_the_portone_migrations_too(): void
+    {
+        $tags = InstallCommand::publishTags();
+
+        $this->assertArrayHasKey('portone-migrations', $tags);
+        $this->assertArrayHasKey('sparko-migrations', $tags);
+        $this->assertArrayHasKey('sparko-config', $tags);
+        $this->assertArrayHasKey('sparko-views', $tags);
+        $this->assertArrayHasKey('sparko-assets', $tags);
     }
 
     public function test_the_service_provider_publishes_configuration_migrations_views_and_assets(): void
