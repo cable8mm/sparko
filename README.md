@@ -65,7 +65,6 @@ composer install
 cp .env.example .env
 php artisan key:generate
 npm install
-npm run build
 npm run build:portal
 ```
 
@@ -74,7 +73,6 @@ npm run build:portal
 | `php artisan test` | Run the test suite. |
 | `vendor/bin/pint --test` | Check code style. |
 | `vendor/bin/phpstan analyse --no-progress` | Run the static analysis. |
-| `npm run build` | Build the host application's own assets. |
 | `npm run build:portal` | Rebuild `dist/`, the portal bundle the package ships. |
 
 The authoritative requirements are in `.replworks/PRODUCT_SPEC.md`,
