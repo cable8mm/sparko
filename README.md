@@ -2,13 +2,63 @@
 
 Korean Laravel Spark: a subscription billing portal powered by PortOne V2.
 
+Sparko is a Composer library that a host Laravel application installs. It ships
+its routes, views, migrations, configuration, console commands, listener
+registrations and prebuilt portal assets, so the host application needs no
+frontend build for the billing portal.
+
+A complete example application lives in
+[`cable8mm/sparko-example`](https://github.com/cable8mm/sparko-example).
+
 ## Requirements
 
 - PHP ^8.2
 - Laravel ^12.0 or ^13.0
 - `cable8mm/laravel-portone` ^0.8.0
 
-## Setup
+## Installation
+
+Add the package and install it:
+
+```bash
+composer require cable8mm/sparko
+php artisan sparko:install
+```
+
+`sparko:install` publishes the configuration, migrations, views and portal
+assets, then prints the remaining host steps:
+
+1. Implement `Cable8mm\Sparko\Contracts\BillableEntity` on the billable model.
+2. Point `SPARKO_BILLABLE_MODEL` at that model.
+3. Run `php artisan migrate`.
+4. Run a queue worker and use a cache store that supports atomic locks.
+
+The portal is served at `/billing/{billable}` by default. Change the prefix with
+`SPARKO_PATH`, or replace `sparko.middleware` in `config/sparko.php` when the
+host application authenticates differently.
+
+## Configuration
+
+| Key | Environment variable | Purpose |
+| --- | --- | --- |
+| `sparko.path` | `SPARKO_PATH` | URL prefix of the portal (default `billing`). |
+| `sparko.billable_model` | `SPARKO_BILLABLE_MODEL` | Model that implements `BillableEntity`. |
+| `sparko.return_url` | `SPARKO_RETURN_URL` | Destination of the portal's return link. |
+| `sparko.require_terms` | `SPARKO_REQUIRE_TERMS` | Require terms acceptance before a subscription starts. |
+| `sparko.notify_failed_renewal` | `SPARKO_NOTIFY_FAILED_RENEWAL` | Mail the billing address when a renewal fails. |
+| `sparko.email_invoices` | `SPARKO_EMAIL_INVOICES` | Mail the invoice after each payment. |
+| `sparko.invoice_email` | `SPARKO_INVOICE_EMAIL` | Override the invoice recipient. |
+
+PortOne credentials are read by `cable8mm/laravel-portone`.
+
+## Plans and discounts
+
+Plan entries are defined in `config/plans.php`. Promotion codes are defined in
+`config/discounts.php`.
+
+## Development
+
+This repository is also the package's own development host application.
 
 ```bash
 composer install
@@ -16,21 +66,17 @@ cp .env.example .env
 php artisan key:generate
 npm install
 npm run build
+npm run build:portal
 ```
 
-Configure PortOne credentials and the billable model in the host application before charging.
+| Command | Purpose |
+| --- | --- |
+| `php artisan test` | Run the test suite. |
+| `vendor/bin/pint --test` | Check code style. |
+| `vendor/bin/phpstan analyse --no-progress` | Run the static analysis. |
+| `npm run build` | Build the host application's own assets. |
+| `npm run build:portal` | Rebuild `dist/`, the portal bundle the package ships. |
 
-## Checks
-
-```bash
-php artisan test
-vendor/bin/pint --test
-vendor/bin/phpstan analyse --no-progress
-npm run build
-```
-
-## Plans and discounts
-
-Plan entries are defined in `config/plans.php`. Promotion codes are defined in `config/discounts.php`.
-
-The authoritative requirements are in `.replworks/PRODUCT_SPEC.md`, `.replworks/TECH_STACK.md`, `.replworks/ARCHITECTURE.md`, and `.replworks/TASKS.md`.
+The authoritative requirements are in `.replworks/PRODUCT_SPEC.md`,
+`.replworks/TECH_STACK.md`, `.replworks/ARCHITECTURE.md`, and
+`.replworks/TASKS.md`.
