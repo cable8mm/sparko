@@ -204,3 +204,13 @@
     - The workbench application serves the portal locally for browser verification.
     - The full test suite passes, Pint and PHPStan pass, and the live payment-method screen E2E passes under the new harness.
     - Unit tests pass.
+
+- [x] T-022 Workbench sample screens for selling and buying in Blade and Inertia variants
+  - Satisfies: TECH_STACK.md sections 1, 2, and 4
+  - External boundary: no
+  - Acceptance criteria:
+    - The workbench application presents a sample index linking the selling flow (public plans, checkout confirmation, seller dashboard) and the buying flow (signup, payment-method registration, portal, invoices) in both Blade and Inertia variants.
+    - The Blade and Inertia variants submit through the same sample controllers' validation and the package subscription/payment-method endpoints; the distributed package screens themselves stay Blade-only.
+    - Seeded workbench data (sample plans, a subscribed demo user with payments) makes every sample screen non-empty.
+    - The full test suite passes, Pint and PHPStan pass, and the Inertia bundle builds.
+    - Unit tests pass.

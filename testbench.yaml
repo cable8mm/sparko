@@ -3,6 +3,7 @@ laravel: '@testbench'
 providers:
   - Cable8mm\LaravelPortone\PortOneServiceProvider
   - Cable8mm\Sparko\SparkoServiceProvider
+  - Inertia\ServiceProvider
   - Workbench\App\Providers\WorkbenchServiceProvider
 
 migrations:
@@ -27,6 +28,7 @@ workbench:
     - create-sqlite-db
     - db-wipe
     - migrate-fresh
+    - db:seed
   assets:
     - laravel-assets
     - sparko-assets

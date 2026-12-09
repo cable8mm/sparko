@@ -179,6 +179,7 @@
 
 .sparko-actions {
     display: flex;
+    gap: 8px;
     justify-content: flex-end;
     margin: 0;
     padding-top: 4px;
@@ -445,6 +446,41 @@ a.sparko-button {
 
 .sparko-field .sparko-status {
     margin: 6px 0 0;
+}
+
+.sparko-sample-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sparko-sample-logout {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sparko-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.sparko-table th,
+.sparko-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--sparko-line);
+    text-align: left;
+}
+
+.sparko-table th {
+    color: var(--sparko-muted);
+    font-weight: 600;
 }
 
 @media (max-width: 480px) {

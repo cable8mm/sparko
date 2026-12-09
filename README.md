@@ -69,7 +69,11 @@ composer run serve
 ```
 
 `composer run serve` builds the workbench database and serves the portal
-locally (demo account: `demo@example.com` / `password`).
+locally (demo account: `demo@example.com` / `password`). The root page is a
+sample index linking the selling flow (public plans, checkout, seller
+dashboard) and the buying flow (signup, payment-method registration,
+portal, invoices) in Blade and Inertia variants; the sample screens are
+workbench-only templates, while the distributed package screens remain Blade.
 
 | Command | Purpose |
 | --- | --- |
