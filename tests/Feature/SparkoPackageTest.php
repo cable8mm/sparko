@@ -48,14 +48,6 @@ class SparkoPackageTest extends TestCase
         $this->assertPublishesTo('sparko-config', config_path('discounts.php'));
         $this->assertPublishesTo('sparko-views', resource_path('views/vendor/sparko'));
         $this->assertPublishesTo('sparko-assets', public_path('vendor/sparko'));
-
-        $migrations = ServiceProvider::pathsToPublish(SparkoServiceProvider::class, 'sparko-migrations');
-
-        $this->assertNotEmpty($migrations);
-        foreach ($migrations as $source => $destination) {
-            $this->assertStringContainsString('Database/Migrations', $source);
-            $this->assertSame(database_path('migrations'), $destination);
-        }
     }
 
     public function test_the_package_ships_prebuilt_portal_assets(): void
@@ -82,6 +74,11 @@ class SparkoPackageTest extends TestCase
                 sprintf('The migration [%s] differs from its published copy.', basename($file)),
             );
         }
+    }
+
+    public function test_a_second_install_publishes_no_migration_twice(): void
+    {
+        $this->assertSame([], ServiceProvider::pathsToPublish(SparkoServiceProvider::class, 'sparko-migrations'));
     }
 
     private function assertPublishesTo(string $tag, string $destination): void

@@ -92,9 +92,7 @@ class SparkoServiceProvider extends ServiceProvider
             __DIR__.'/../config/discounts.php' => config_path('discounts.php'),
         ], 'sparko-config');
 
-        $this->publishesMigrations([
-            __DIR__.'/Database/Migrations' => database_path('migrations'),
-        ], 'sparko-migrations');
+        $this->publishesMigrations($this->unpublishedMigrations(), 'sparko-migrations');
 
         $this->publishes([
             __DIR__.'/../resources/views/sparko' => resource_path('views/vendor/sparko'),
@@ -103,5 +101,31 @@ class SparkoServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../dist' => public_path('vendor/sparko'),
         ], 'sparko-assets');
+    }
+
+    /**
+     * The package migrations the host application has not published yet.
+     *
+     * vendor:publish rewrites the date prefix on every run, so an already
+     * published migration is recognised by its name without the date prefix.
+     *
+     * @return array<string, string>
+     */
+    private function unpublishedMigrations(): array
+    {
+        $paths = [];
+
+        foreach (glob(__DIR__.'/Database/Migrations/*.php') ?: [] as $source) {
+            $file = basename($source);
+            $name = (string) preg_replace('/^\d{4}_\d{2}_\d{2}_\d{6}_/', '', $file);
+
+            if ((glob(database_path('migrations/*_'.$name)) ?: []) !== []) {
+                continue;
+            }
+
+            $paths[$source] = database_path('migrations/'.$file);
+        }
+
+        return $paths;
     }
 }
