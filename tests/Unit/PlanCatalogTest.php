@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Models\User;
-use App\Sparko\Plans\IneligiblePlan;
-use App\Sparko\Plans\InvalidPlanConfiguration;
-use App\Sparko\Plans\PlanCatalog;
+use Cable8mm\Sparko\Plans\IneligiblePlan;
+use Cable8mm\Sparko\Plans\InvalidPlanConfiguration;
+use Cable8mm\Sparko\Plans\PlanCatalog;
 use Tests\TestCase;
 
 class PlanCatalogTest extends TestCase

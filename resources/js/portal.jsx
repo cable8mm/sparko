@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import '../css/portal.css';
 
 const mount = document.getElementById('sparko-portal');
 

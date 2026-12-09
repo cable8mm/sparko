@@ -3,7 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Sparko\Contracts\BillableEntity;
+use Cable8mm\Sparko\Contracts\BillableEntity;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\Authenticatable as AuthContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

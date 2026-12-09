@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
+use Cable8mm\Sparko\Models\SparkoSubscription;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -72,11 +72,21 @@ class PortalPresentationTest extends TestCase
 
     public function test_the_portal_uses_only_its_own_bundled_entry(): void
     {
-        $view = (string) file_get_contents(resource_path('views/sparko/portal.blade.php'));
-        $viteConfig = (string) file_get_contents(base_path('vite.config.js'));
+        $view = (string) file_get_contents(__DIR__.'/../../resources/views/sparko/portal.blade.php');
 
-        $this->assertStringContainsString('resources/js/portal.jsx', $view);
+        $this->assertStringContainsString("asset('vendor/sparko/portal.css')", $view);
+        $this->assertStringContainsString("asset('vendor/sparko/portal.js')", $view);
+        $this->assertStringNotContainsString('@vite', $view);
         $this->assertStringNotContainsString('resources/js/app.js', $view);
-        $this->assertStringContainsString('resources/js/portal.jsx', $viteConfig);
+    }
+
+    public function test_the_portal_renders_the_published_package_assets(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('sparko.portal', $user))
+            ->assertOk()
+            ->assertSee('vendor/sparko/portal.css')
+            ->assertSee('vendor/sparko/portal.js');
     }
 }

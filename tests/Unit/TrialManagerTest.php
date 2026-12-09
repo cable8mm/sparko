@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
-use App\Sparko\Subscriptions\TrialManager;
+use Cable8mm\Sparko\Models\SparkoSubscription;
+use Cable8mm\Sparko\Subscriptions\TrialManager;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
