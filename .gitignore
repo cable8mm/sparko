@@ -25,3 +25,6 @@ Homestead.yaml
 Thumbs.db
 
 /workbench/storage
+
+/bootstrap/
+/storage/
