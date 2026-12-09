@@ -24,16 +24,19 @@
 - package.json
 - package-lock.json
 - vite.config.js
+- vite.portal.config.js
 - phpunit.xml
 - phpstan.neon
 - .env
 - config/plans.php
 - config/discounts.php
+- src/
 - app/
 - routes/
 - config/
 - resources/views/
 - resources/js/
+- dist/
 - database/
 - tests/
 - public/build/
@@ -82,7 +85,12 @@
 - Dependencies MUST be installed with Composer using composer.lock.
 - Frontend assets MUST be built with Vite.
 - The package MUST be distributed on Packagist as cable8mm/sparko.
+- The package MUST be a Composer library that a host Laravel application installs, not an application itself.
+- The package MUST register its routes, views, migrations, configuration, and portal assets from a service provider.
+- The package MUST ship the portal assets prebuilt in dist/ and MUST publish them so the host application needs no frontend build for the portal.
+- The package MUST provide a sparko:install command that publishes configuration, migrations, views, and portal assets, and reports the remaining host-application steps.
 - The starter kit MUST be installable with Composer create-project.
+- The example application MUST live in the separate cable8mm/sparko-example repository, MUST install the package from a Composer repository, and MUST NOT copy package source into the application.
 - Releases MUST be tagged on GitHub using semantic versioning.
 - CI MUST run on GitHub Actions for PHPUnit, Laravel Pint, and PHPStan with Larastan.
 - MIT license MUST be applied to the package and the starter kit.
