@@ -5,6 +5,8 @@
 - cable8mm/laravel-portone ^0.8.0
 - cable8mm/portone-php ^0.8.0, installed through laravel-portone
 - inertiajs/inertia-laravel ^2.0, required by the approved Inertia.js with React option
+- orchestra/testbench ^10.0 || ^11.0 (version verify)
+- orchestra/workbench (version verify)
 - dompdf/dompdf (version verify)
 - React ^18.0 (verify)
 - @inertiajs/react (version verify)
@@ -31,6 +33,7 @@
 - config/plans.php
 - config/discounts.php
 - src/
+- workbench/
 - app/
 - routes/
 - config/
@@ -63,6 +66,7 @@
 - Tests MUST be written with PHPUnit.
 - Test classes MUST be named with the suffix Test.php.
 - Feature tests MUST use SQLite in-memory.
+- Package tests MUST run on Orchestra Testbench against the workbench skeleton; the repository MUST NOT carry a host Laravel application.
 - Internal subscription, plan-switch proration, seat, eligibility, invoice, and retry logic MUST have unit tests.
 - PortOne-bound behavior MUST have a live E2E test after a live observation; package fakes alone do not satisfy this requirement.
 

@@ -48,6 +48,15 @@ class SparkoPackageTest extends TestCase
         $this->assertPublishesTo('sparko-config', config_path('discounts.php'));
         $this->assertPublishesTo('sparko-views', resource_path('views/vendor/sparko'));
         $this->assertPublishesTo('sparko-assets', public_path('vendor/sparko'));
+
+        $migrations = ServiceProvider::pathsToPublish(SparkoServiceProvider::class, 'sparko-migrations');
+
+        $this->assertNotEmpty($migrations);
+
+        foreach ($migrations as $source => $destination) {
+            $this->assertStringContainsString('Database/Migrations', $source);
+            $this->assertStringStartsWith(database_path('migrations').'/', $destination);
+        }
     }
 
     public function test_the_package_ships_prebuilt_portal_assets(): void
@@ -56,29 +65,20 @@ class SparkoPackageTest extends TestCase
         $this->assertFileExists(dirname(__DIR__, 2).'/dist/portal.js');
     }
 
-    public function test_the_package_and_the_application_carry_the_same_migrations(): void
+    public function test_the_package_ships_its_migrations_from_the_package_directory(): void
     {
         $package = glob(dirname(__DIR__, 2).'/src/Database/Migrations/*.php') ?: [];
-        $application = glob(database_path('migrations/*_sparko_*.php')) ?: [];
 
         $this->assertNotEmpty($package);
-        $this->assertCount(count($package), $application);
 
         foreach ($package as $file) {
-            $published = database_path('migrations/'.basename($file));
-
-            $this->assertFileExists($published);
-            $this->assertSame(
-                (string) file_get_contents($file),
-                (string) file_get_contents($published),
-                sprintf('The migration [%s] differs from its published copy.', basename($file)),
-            );
+            $this->assertFileExists($file);
         }
-    }
 
-    public function test_a_second_install_publishes_no_migration_twice(): void
-    {
-        $this->assertSame([], ServiceProvider::pathsToPublish(SparkoServiceProvider::class, 'sparko-migrations'));
+        $this->assertContains(
+            dirname(__DIR__, 2).'/src/Database/Migrations/2026_12_10_000000_create_sparko_billing_details_table.php',
+            $package,
+        );
     }
 
     private function assertPublishesTo(string $tag, string $destination): void

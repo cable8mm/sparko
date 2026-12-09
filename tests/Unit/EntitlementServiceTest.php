@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\User;
 use Cable8mm\Sparko\Models\SparkoSubscription;
 use Cable8mm\Sparko\Plans\EntitlementService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class EntitlementServiceTest extends TestCase
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\User;
 use Cable8mm\LaravelPortone\PaymentOperations;
 use Cable8mm\Sparko\Models\SparkoSubscription;
 use Cable8mm\Sparko\Subscriptions\RenewalService;
@@ -15,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class SubscriptionCancellationTest extends TestCase
 {

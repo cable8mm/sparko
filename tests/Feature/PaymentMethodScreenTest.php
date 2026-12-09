@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Cable8mm\LaravelPortone\BillingKeyGateway;
 use Cable8mm\LaravelPortone\Models\BillingKey;
 use Cable8mm\Sparko\Models\SparkoBillingDetails;
@@ -13,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\FakeBillingKeyGateway;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class PaymentMethodScreenTest extends TestCase
 {
