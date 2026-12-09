@@ -175,7 +175,7 @@
     - The repository test suite passes against a host application whose billable entity implements the package contract.
     - Unit tests pass.
 
-- [ ] T-019 Create the sparko-example application
+- [x] T-019 Create the sparko-example application
   - Satisfies: TECH_STACK.md section 6
   - External boundary: no
   - Acceptance criteria:
