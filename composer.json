@@ -19,6 +19,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "inertiajs/inertia-laravel": "^2.0",
         "larastan/larastan": "^3.0",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.0",
@@ -48,7 +49,8 @@
         "setup": [
             "composer install",
             "npm install",
-            "npm run build:portal"
+            "npm run build:portal",
+            "npm run build:workbench"
         ],
         "test": [
             "@php vendor/bin/phpunit"
@@ -71,6 +73,7 @@
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@build",
+            "npm run build:workbench",
             "@php vendor/bin/testbench serve --ansi"
         ]
     },

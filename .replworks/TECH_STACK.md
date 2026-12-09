@@ -27,6 +27,7 @@
 - package-lock.json
 - vite.config.js
 - vite.portal.config.js
+- vite.workbench.config.js
 - phpunit.xml
 - phpstan.neon
 - .env
@@ -67,6 +68,7 @@
 - Test classes MUST be named with the suffix Test.php.
 - Feature tests MUST use SQLite in-memory.
 - Package tests MUST run on Orchestra Testbench against the workbench skeleton; the repository MUST NOT carry a host Laravel application.
+- The workbench application MAY carry dev-only sample screens for the selling and buying flows in Blade and Inertia variants (public plans, signup, checkout confirmation, seller dashboard); sample screens are templates for host applications, not package features, and the distributed package screens themselves remain Blade.
 - Internal subscription, plan-switch proration, seat, eligibility, invoice, and retry logic MUST have unit tests.
 - PortOne-bound behavior MUST have a live E2E test after a live observation; package fakes alone do not satisfy this requirement.
 

@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build:portal": "vite build --config vite.portal.config.js"
+        "build:portal": "vite build --config vite.portal.config.js",
+        "build:workbench": "vite build --config vite.workbench.config.js"
     },
     "dependencies": {
         "@portone/browser-sdk": "^0.2.2",
@@ -11,6 +12,7 @@
         "react-dom": "^18.3.1"
     },
     "devDependencies": {
+        "@inertiajs/react": "^2.3.29",
         "@tailwindcss/vite": "^4.0.0",
         "@vitejs/plugin-react": "^4.3.4",
         "axios": "^1.11.0",

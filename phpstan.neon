@@ -8,6 +8,8 @@ parameters:
         - tests
         - workbench
     level: 5
+    excludePaths:
+        - workbench/storage/*
     tmpDir: build/phpstan
     databaseMigrationsPath:
         - src/Database/Migrations
