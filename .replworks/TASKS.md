@@ -156,7 +156,7 @@
     - A live PortOne E2E test confirms no future renewal is charged.
     - Unit tests pass.
 
-- [ ] T-017 Author layout, visual design, and copy of all screens following the Design Brief
+- [x] T-017 Author layout, visual design, and copy of all screens following the Design Brief
   - Satisfies: PRODUCT_SPEC.md User Interface (SCR-001, SCR-003, SCR-004, SCR-005)
   - External boundary: no
   - Acceptance criteria:
