@@ -23,6 +23,7 @@
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
 /public export-ignore
+/probes export-ignore
 /resources/css export-ignore
 /resources/js export-ignore
 /routes export-ignore
