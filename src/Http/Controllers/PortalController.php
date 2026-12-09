@@ -6,11 +6,18 @@ namespace Cable8mm\Sparko\Http\Controllers;
 
 use Cable8mm\LaravelPortone\BillingKeyGateway;
 use Cable8mm\LaravelPortone\BillingKeyRegistry;
+use Cable8mm\LaravelPortone\Exceptions\BillingKeyNotFoundException;
+use Cable8mm\LaravelPortone\Exceptions\BillingKeyNotIssuedException;
+use Cable8mm\LaravelPortone\Models\BillingKey;
 use Cable8mm\LaravelPortone\Models\Payment;
+use Cable8mm\LaravelPortone\PaymentOperations;
+use Cable8mm\PortonePhp\Browser\BillingKeyRedirectResult;
+use Cable8mm\PortonePhp\Browser\BrowserBillingKeyRequest;
 use Cable8mm\Sparko\Contracts\BillableEntity;
 use Cable8mm\Sparko\Discounts\DiscountService;
 use Cable8mm\Sparko\Discounts\InvalidDiscount;
 use Cable8mm\Sparko\Documents\InvoiceGenerator;
+use Cable8mm\Sparko\Models\SparkoBillingDetails;
 use Cable8mm\Sparko\Models\SparkoSubscription;
 use Cable8mm\Sparko\PaymentMethods\BillingKeyInUse;
 use Cable8mm\Sparko\PaymentMethods\PaymentMethodManager;
@@ -20,20 +27,23 @@ use Cable8mm\Sparko\Presentation\KoreanFormatter;
 use Cable8mm\Sparko\Subscriptions\PlanSwitchService;
 use Cable8mm\Sparko\Subscriptions\SubscriptionCancellation;
 use Cable8mm\Sparko\Subscriptions\SubscriptionStarter;
+use Cable8mm\Sparko\Subscriptions\TrialManager;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class PortalController extends Controller
 {
-    public function show(mixed $billable, PlanCatalog $catalog, KoreanFormatter $formatter): View
+    public function show(mixed $billable, PlanCatalog $catalog, KoreanFormatter $formatter, TrialManager $trials): View
     {
         $billable = $this->billable($billable);
 
@@ -45,19 +55,136 @@ class PortalController extends Controller
 
         $currentPlanId = $subscription === null ? null : (string) $subscription->plan_id;
 
+        $plans = array_map(function (array $plan) use ($trials): array {
+            $days = $plan['trial_days'] ?? config('plans.default_trial_days');
+            $hasTrial = is_int($days) && $days > 0;
+            $plan['requires_payment_method'] = ! $hasTrial || $trials->requiresPaymentMethod($plan);
+
+            return $plan;
+        }, $catalog->forPortal($billable, $currentPlanId));
+
+        $paymentMethod = $this->currentBillingKey($billable);
+
         return view('sparko::portal', [
             'billable' => $billable,
-            'plans' => $catalog->forPortal($billable, $currentPlanId),
+            'plans' => $plans,
             'currentPlanId' => $currentPlanId,
             'subscription' => $subscription,
             'formatter' => $formatter,
             'returnUrl' => (string) config('sparko.return_url'),
+            'paymentMethod' => $paymentMethod,
+            'hasPaymentMethod' => $paymentMethod !== null,
             'payments' => Payment::query()
                 ->where('billable_type', $billable->getMorphClass())
                 ->where('billable_id', (string) $billable->getKey())
                 ->latest()
                 ->get(),
         ]);
+    }
+
+    public function paymentMethod(mixed $billable, KoreanFormatter $formatter): View
+    {
+        $billable = $this->billable($billable);
+
+        $paymentMethod = $this->currentBillingKey($billable);
+
+        $inUse = $paymentMethod !== null && SparkoSubscription::query()
+            ->where('billable_type', $billable->getMorphClass())
+            ->where('billable_id', (string) $billable->getKey())
+            ->where('billing_key_issue_id', $paymentMethod->issue_id)
+            ->whereNotIn('status', ['ENDED', 'EXPIRED'])
+            ->exists();
+
+        return view('sparko::payment-method', [
+            'billable' => $billable,
+            'paymentMethod' => $paymentMethod,
+            'inUse' => $inUse,
+            'details' => SparkoBillingDetails::forBillable($billable),
+            'missingConfiguration' => blank(config('portone.store_id')) || blank(config('portone.billing_channel_key')),
+            'formatter' => $formatter,
+        ]);
+    }
+
+    public function preparePaymentMethod(Request $request, mixed $billable, PaymentOperations $operations): JsonResponse
+    {
+        $billable = $this->billable($billable);
+
+        $request->validate([
+            'purpose' => ['nullable', 'in:enroll,replace'],
+        ]);
+
+        $storeId = config('portone.store_id');
+        $channelKey = config('portone.billing_channel_key');
+
+        if (blank($storeId) || blank($channelKey)) {
+            return response()->json(['message' => '결제 설정이 필요합니다.'], 422);
+        }
+
+        $record = $operations->prepareBillingKey($billable, '카드 등록');
+
+        $browser = new BrowserBillingKeyRequest(
+            storeId: (string) $storeId,
+            channelKey: (string) $channelKey,
+            billingKeyMethod: 'CARD',
+            issueId: $record->issue_id,
+            issueName: $record->issue_name,
+            redirectUrl: route('sparko.payment-method.completed', [$billable, $record->issue_id]),
+            customerId: $record->customer_id,
+            forceRedirect: true,
+        );
+
+        return response()->json($browser->toArray());
+    }
+
+    public function completePaymentMethod(Request $request, mixed $billable, string $issueId, PaymentOperations $operations, PaymentMethodManager $manager): RedirectResponse
+    {
+        $billable = $this->billable($billable);
+
+        $failed = redirect()->route('sparko.payment-method.show', $billable)
+            ->with('sparko.error', '카드 등록이 완료되지 않았습니다.');
+
+        try {
+            $redirect = BillingKeyRedirectResult::fromQuery($request->query());
+        } catch (InvalidArgumentException) {
+            return $failed;
+        }
+
+        if ($redirect->isFailure() || $redirect->billingKey === null) {
+            return $failed;
+        }
+
+        try {
+            $record = $operations->completeBillingKey($billable, $issueId, $redirect->billingKey);
+        } catch (BillingKeyNotFoundException|BillingKeyNotIssuedException) {
+            return $failed;
+        } catch (Throwable) {
+            return $failed;
+        }
+
+        $manager->completeIssued($billable, $record);
+
+        return redirect()->route('sparko.portal', $billable)
+            ->with('sparko.success', '카드가 등록되었습니다.');
+    }
+
+    public function saveBillingDetails(Request $request, mixed $billable): RedirectResponse
+    {
+        $billable = $this->billable($billable);
+
+        $data = $request->validate([
+            'billing_name' => ['required', 'string', 'max:255'],
+            'billing_email' => ['required', 'email', 'max:255'],
+            'billing_address' => ['nullable', 'string', 'max:500'],
+            'invoice_email' => ['nullable', 'email', 'max:255'],
+        ]);
+
+        SparkoBillingDetails::query()->updateOrCreate([
+            'billable_type' => $billable->getMorphClass(),
+            'billable_id' => (string) $billable->getKey(),
+        ], $data);
+
+        return redirect()->route('sparko.payment-method.show', $billable)
+            ->with('sparko.success', '청구 정보가 저장되었습니다.');
     }
 
     public function downloadInvoice(mixed $billable, Payment $payment, InvoiceGenerator $invoices): Response
@@ -276,5 +403,17 @@ class PortalController extends Controller
         }
 
         return $billable;
+    }
+
+    private function currentBillingKey(Model $billable): ?BillingKey
+    {
+        $key = BillingKey::query()
+            ->where('billable_type', $billable->getMorphClass())
+            ->where('billable_id', (string) $billable->getKey())
+            ->where('status', 'ISSUED')
+            ->latest('issued_at')
+            ->first();
+
+        return $key instanceof BillingKey ? $key : null;
     }
 }

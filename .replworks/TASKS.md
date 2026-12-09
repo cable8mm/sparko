@@ -183,3 +183,14 @@
     - The installed package serves the portal for a billable entity with seeded plans and a seeded promotion code.
     - The example application's own test suite passes after a fresh dependency install.
     - The example application contains no copy of package source.
+
+- [x] T-020 Payment method and billing details screen (SCR-002)
+  - Satisfies: PRODUCT_SPEC.md User Interface (SCR-001 navigation, SCR-002); Payment methods and subscriptions (FR-011, FR-012, FR-013, FR-014); Acceptance Criteria (AC-004, AC-009)
+  - External boundary: yes
+  - Acceptance criteria:
+    - Plan selection without an issued billing key navigates to SCR-002, and completed registration returns to SCR-001.
+    - SCR-002 starts PortOne billing-key issuance through the laravel-portone browser request, confirms the returned key before storing it, and displays the registered card.
+    - Replacement uses the newly issued key for future renewals, and removal is blocked while a non-ended subscription depends on the key.
+    - Billing contact fields and the optional custom invoice email are saved and used as the invoice and failed-renewal mail recipients.
+    - A live E2E test exercises the PortOne boundary for the screen's registration path and passes.
+    - Unit tests pass.

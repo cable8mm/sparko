@@ -397,6 +397,56 @@
     display: none;
 }
 
+a.sparko-button {
+    text-decoration: none;
+}
+
+.sparko-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.sparko-status {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.sparko-status:empty {
+    display: none;
+}
+
+.sparko-status--success {
+    color: #008a4b;
+}
+
+.sparko-status--error {
+    color: #d92d20;
+}
+
+.sparko-payment-method-actions {
+    gap: 8px;
+}
+
+.sparko-field {
+    margin-bottom: 16px;
+}
+
+.sparko-field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--sparko-muted);
+    font-size: 14px;
+}
+
+.sparko-field .sparko-input {
+    width: 100%;
+}
+
+.sparko-field .sparko-status {
+    margin: 6px 0 0;
+}
+
 @media (max-width: 480px) {
     .sparko {
         padding: 28px 16px 60px;

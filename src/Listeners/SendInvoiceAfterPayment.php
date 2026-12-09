@@ -7,6 +7,7 @@ namespace Cable8mm\Sparko\Listeners;
 use Cable8mm\LaravelPortone\Events\PaymentCompleted;
 use Cable8mm\Sparko\Documents\InvoiceGenerator;
 use Cable8mm\Sparko\Mail\InvoiceMail;
+use Cable8mm\Sparko\Models\SparkoBillingDetails;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
 
@@ -32,8 +33,7 @@ class SendInvoiceAfterPayment
             return;
         }
 
-        $configured = config('sparko.invoice_email');
-        $recipient = is_string($configured) && $configured !== '' ? $configured : data_get($billable, 'email');
+        $recipient = SparkoBillingDetails::resolveInvoiceEmail($billable);
 
         if (! is_string($recipient) || $recipient === '') {
             return;

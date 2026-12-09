@@ -7,6 +7,7 @@ namespace Cable8mm\Sparko\Subscriptions;
 use Cable8mm\LaravelPortone\PaymentOperations;
 use Cable8mm\Sparko\Discounts\DiscountService;
 use Cable8mm\Sparko\Mail\FailedRenewalNotice;
+use Cable8mm\Sparko\Models\SparkoBillingDetails;
 use Cable8mm\Sparko\Models\SparkoSubscription;
 use Cable8mm\Sparko\Plans\PlanPricing;
 use Carbon\CarbonImmutable;
@@ -160,7 +161,7 @@ class RenewalService
             return;
         }
 
-        $email = data_get($billable, 'email');
+        $email = SparkoBillingDetails::resolveBillingEmail($billable);
 
         if (! is_string($email) || $email === '') {
             return;

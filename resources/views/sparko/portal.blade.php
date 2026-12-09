@@ -37,6 +37,14 @@
             <p class="sparko-lead">이용 중인 요금제와 결제 내역을 이 화면에서 확인합니다.</p>
         </header>
 
+        @if (session('sparko.success'))
+            <p class="sparko-status sparko-status--success" role="status">{{ session('sparko.success') }}</p>
+        @endif
+
+        @if (session('sparko.error'))
+            <p class="sparko-status sparko-status--error" role="status">{{ session('sparko.error') }}</p>
+        @endif
+
         @if ($subscription === null)
             <section class="sparko-card">
                 <h2 class="sparko-section-title">현재 구독</h2>
@@ -107,6 +115,31 @@
                  hidden></div>
         @endif
 
+        <section class="sparko-card" data-sparko-payment-method>
+            <h2 class="sparko-section-title">결제 수단</h2>
+
+            @if ($paymentMethod === null)
+                <p class="sparko-empty-text">등록된 결제 수단이 없습니다.</p>
+            @else
+                <dl class="sparko-rows">
+                    <div class="sparko-row">
+                        <dt class="sparko-row-label">등록된 카드</dt>
+                        <dd class="sparko-row-value" data-registered-card>{{ $paymentMethod->issue_name }}</dd>
+                    </div>
+                    @if ($paymentMethod->issued_at !== null)
+                        <div class="sparko-row">
+                            <dt class="sparko-row-label">등록일</dt>
+                            <dd class="sparko-row-value">{{ $formatter->date($paymentMethod->issued_at) }}</dd>
+                        </div>
+                    @endif
+                </dl>
+            @endif
+
+            <p>
+                <a class="sparko-link" href="{{ route('sparko.payment-method.show', $billable) }}" data-manage-payment-method>결제 수단 관리</a>
+            </p>
+        </section>
+
         <section class="sparko-section">
             <h2 class="sparko-section-title">요금제</h2>
 
@@ -155,6 +188,26 @@
                                 <li class="sparko-feature sparko-feature--unavailable"><span data-feature-unavailable>{{ $feature }}</span></li>
                             @endforeach
                         </ul>
+
+                        @if ($plan['selectable'] && ! $plan['is_current'])
+                            @if (! $hasPaymentMethod && ($plan['requires_payment_method'] ?? false))
+                                <p class="sparko-actions">
+                                    <a class="sparko-button sparko-button--primary" href="{{ route('sparko.payment-method.show', $billable) }}" data-payment-method-required>결제 수단 등록</a>
+                                </p>
+                            @elseif ($subscription !== null)
+                                <form class="sparko-actions" method="POST" action="{{ route('sparko.subscription.plan', $billable) }}">
+                                    @csrf
+                                    <input type="hidden" name="plan_id" value="{{ $plan['id'] }}">
+                                    <button class="sparko-button sparko-button--primary" type="submit" data-select-plan>요금제 변경</button>
+                                </form>
+                            @else
+                                <form class="sparko-actions" method="POST" action="{{ route('sparko.subscription.store', $billable) }}">
+                                    @csrf
+                                    <input type="hidden" name="plan_id" value="{{ $plan['id'] }}">
+                                    <button class="sparko-button sparko-button--primary" type="submit" data-select-plan>선택하기</button>
+                                </form>
+                            @endif
+                        @endif
                     </article>
                 @endforeach
             </div>
