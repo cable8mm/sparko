@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Cable8mm\Sparko\Models\SparkoSubscription;
 use Cable8mm\Sparko\Subscriptions\RenewalService;
 use Carbon\CarbonImmutable;
@@ -12,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class LiveFailedRenewalE2ETest extends TestCase
 {

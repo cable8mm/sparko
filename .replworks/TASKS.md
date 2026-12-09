@@ -194,3 +194,13 @@
     - Billing contact fields and the optional custom invoice email are saved and used as the invoice and failed-renewal mail recipients.
     - A live E2E test exercises the PortOne boundary for the screen's registration path and passes.
     - Unit tests pass.
+
+- [x] T-021 Replace the development host application with Testbench Workbench
+  - Satisfies: TECH_STACK.md sections 1, 2, 4, and 6
+  - External boundary: yes
+  - Acceptance criteria:
+    - No host Laravel application skeleton remains in the repository; the package tests run on Orchestra Testbench with the package providers registered from the test case.
+    - Package migrations load from the package directories in tests, with no published copies to keep in sync.
+    - The workbench application serves the portal locally for browser verification.
+    - The full test suite passes, Pint and PHPStan pass, and the live payment-method screen E2E passes under the new harness.
+    - Unit tests pass.

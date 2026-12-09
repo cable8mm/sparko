@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\User;
 use Cable8mm\Sparko\Plans\IneligiblePlan;
 use Cable8mm\Sparko\Plans\InvalidPlanConfiguration;
 use Cable8mm\Sparko\Plans\PlanCatalog;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class PlanCatalogTest extends TestCase
 {

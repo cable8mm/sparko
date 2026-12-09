@@ -6,30 +6,23 @@
 *.md diff=markdown
 *.php diff=php
 
-# The repository is also the package's development host application. Only the
-# package itself is distributed.
+# Only the package itself is distributed; the workbench application and the
+# development tooling stay in the repository.
 /.github export-ignore
 /.claude export-ignore
 /.replworks export-ignore
 /AGENTS.md export-ignore
-/.env.example export-ignore
-/artisan export-ignore
-/app export-ignore
-/bootstrap export-ignore
 /composer.lock export-ignore
-/database export-ignore
 /package-lock.json export-ignore
 /package.json export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
-/public export-ignore
 /probes export-ignore
 /resources/css export-ignore
 /resources/js export-ignore
-/routes export-ignore
-/storage export-ignore
 /tests export-ignore
-/vite.config.js export-ignore
+/testbench.yaml export-ignore
 /vite.portal.config.js export-ignore
+/workbench export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

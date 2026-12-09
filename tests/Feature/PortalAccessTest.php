@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Cable8mm\Sparko\Http\Middleware\EnsureBillableAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
+use Workbench\App\Models\User;
 
 class PortalAccessTest extends TestCase
 {

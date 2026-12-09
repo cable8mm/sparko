@@ -3,13 +3,20 @@ includes:
 
 parameters:
     paths:
-        - app
         - src
         - config
-        - routes
         - tests
+        - workbench
     level: 5
     tmpDir: build/phpstan
     databaseMigrationsPath:
-        - database/migrations
         - src/Database/Migrations
+        - vendor/cable8mm/laravel-portone/database/migrations
+        - vendor/orchestra/testbench-core/laravel/migrations
+    # The package config and views live at the repository root, outside the
+    # Testbench skeleton Larastan bootstraps by default.
+    configDirectories:
+        - config
+    viewDirectories:
+        - resources/views/sparko
+        - workbench/resources/views

@@ -58,22 +58,30 @@ Plan entries are defined in `config/plans.php`. Promotion codes are defined in
 
 ## Development
 
-This repository is also the package's own development host application.
+The package tests run on Orchestra Testbench against the `workbench/`
+application; this repository carries no host Laravel application.
 
 ```bash
 composer install
-cp .env.example .env
-php artisan key:generate
 npm install
 npm run build:portal
+composer run serve
 ```
+
+`composer run serve` builds the workbench database and serves the portal
+locally (demo account: `demo@example.com` / `password`).
 
 | Command | Purpose |
 | --- | --- |
-| `php artisan test` | Run the test suite. |
+| `vendor/bin/phpunit` | Run the test suite. |
 | `vendor/bin/pint --test` | Check code style. |
 | `vendor/bin/phpstan analyse --no-progress` | Run the static analysis. |
 | `npm run build:portal` | Rebuild `dist/`, the portal bundle the package ships. |
+| `composer run serve` | Serve the portal from the workbench application. |
+
+Live PortOne tests are skipped unless `SPARKO_LIVE_BILLING_KEY_E2E=1`,
+`PORTONE_API_SECRET`, and `PORTONE_E2E_CHANNEL_KEY` are set in the
+environment; run them with `vendor/bin/phpunit --group=live`.
 
 The authoritative requirements are in `.replworks/PRODUCT_SPEC.md`,
 `.replworks/TECH_STACK.md`, `.replworks/ARCHITECTURE.md`, and
