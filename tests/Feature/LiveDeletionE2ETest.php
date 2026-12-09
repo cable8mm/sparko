@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
-use App\Sparko\Subscriptions\RenewalService;
 use Cable8mm\LaravelPortone\Models\BillingKey;
 use Cable8mm\LaravelPortone\Models\Payment;
+use Cable8mm\Sparko\Models\SparkoSubscription;
+use Cable8mm\Sparko\Subscriptions\RenewalService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;

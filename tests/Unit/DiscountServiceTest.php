@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
-use App\Sparko\Discounts\DiscountService;
-use App\Sparko\Discounts\InvalidDiscount;
+use Cable8mm\Sparko\Discounts\DiscountService;
+use Cable8mm\Sparko\Discounts\InvalidDiscount;
+use Cable8mm\Sparko\Models\SparkoSubscription;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

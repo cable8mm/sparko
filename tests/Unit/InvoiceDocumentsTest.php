@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Mail\InvoiceMail;
 use App\Models\User;
-use App\Sparko\Documents\InvoiceGenerator;
 use Cable8mm\LaravelPortone\Events\PaymentCompleted;
 use Cable8mm\LaravelPortone\Events\PaymentEventSource;
 use Cable8mm\LaravelPortone\Models\Payment;
+use Cable8mm\Sparko\Documents\InvoiceGenerator;
+use Cable8mm\Sparko\Mail\InvoiceMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;

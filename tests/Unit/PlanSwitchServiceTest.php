@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
-use App\Sparko\Subscriptions\PlanSwitchService;
 use Cable8mm\LaravelPortone\PaymentOperations;
+use Cable8mm\Sparko\Models\SparkoSubscription;
+use Cable8mm\Sparko\Subscriptions\PlanSwitchService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;

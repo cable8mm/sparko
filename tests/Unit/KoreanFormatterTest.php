@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Sparko\Presentation\KoreanFormatter;
+use Cable8mm\Sparko\Presentation\KoreanFormatter;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
 

@@ -4,8 +4,12 @@ includes:
 parameters:
     paths:
         - app
+        - src
         - config
         - routes
         - tests
     level: 5
     tmpDir: build/phpstan
+    databaseMigrationsPath:
+        - database/migrations
+        - src/Database/Migrations

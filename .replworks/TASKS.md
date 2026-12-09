@@ -165,7 +165,7 @@
     - No behavior defined in PRODUCT_SPEC.md changes.
     - Unit tests pass.
 
-- [ ] T-018 Extract Sparko into an installable package
+- [x] T-018 Extract Sparko into an installable package
   - Satisfies: TECH_STACK.md sections 2, 3, and 6
   - External boundary: no
   - Acceptance criteria:

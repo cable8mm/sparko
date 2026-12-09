@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\SparkoSubscription;
 use App\Models\User;
-use App\Sparko\PaymentMethods\BillingKeyInUse;
-use App\Sparko\PaymentMethods\PaymentMethodManager;
 use Cable8mm\LaravelPortone\BillingKeyGateway;
 use Cable8mm\LaravelPortone\Models\BillingKey;
+use Cable8mm\Sparko\Models\SparkoSubscription;
+use Cable8mm\Sparko\PaymentMethods\BillingKeyInUse;
+use Cable8mm\Sparko\PaymentMethods\PaymentMethodManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Tests\Support\FakeBillingKeyGateway;

@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "build:portal": "vite build --config vite.portal.config.js",
         "dev": "vite"
     },
     "dependencies": {

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>구독 관리</title>
-    @vite(['resources/css/portal.css', 'resources/js/portal.jsx'])
+    <link rel="stylesheet" href="{{ asset('vendor/sparko/portal.css') }}">
+    <script type="module" src="{{ asset('vendor/sparko/portal.js') }}"></script>
 </head>
 <body class="sparko-body">
     @php
