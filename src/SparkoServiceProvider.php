@@ -51,7 +51,7 @@ class SparkoServiceProvider extends ServiceProvider
         Route::middleware($this->routeMiddleware())
             ->prefix(trim((string) config('sparko.path', 'billing'), '/'))
             ->name('sparko.')
-            ->group(__DIR__.'/../routes/sparko.php');
+            ->group(__DIR__.'/Http/routes.php');
     }
 
     /**
