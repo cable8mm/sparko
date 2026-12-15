@@ -233,3 +233,13 @@
     - The starter application's own test suite passes after a fresh dependency install.
     - The starter application contains no copy of package source.
     - Unit tests pass.
+
+- [x] T-025 Make every package feature manually testable from the workbench
+  - Satisfies: PRODUCT_SPEC.md User Interface (SCR-001, SCR-002, SCR-003, SCR-005); Portal integration and discounts (FR-009, FR-027, FR-029, FR-031); TECH_STACK.md section 4
+  - External boundary: no
+  - Acceptance criteria:
+    - The workbench seeds an ISSUED billing key for the demo user, a second user without a subscription, enabled promotion codes, a per-seat plan, and an archived plan, so coupon, seat, archived, gate, and blocked-removal states are reachable by hand.
+    - The workbench application registers the subscription-gated route sample and the sample index documents how to exercise each feature.
+    - Starting a per-seat subscription applies the chosen seat quantity to the price basis at start.
+    - The full test suite passes, Pint and PHPStan pass, and the portal and workbench bundles rebuild.
+    - Unit tests pass.

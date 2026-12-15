@@ -69,7 +69,12 @@ composer run serve
 ```
 
 `composer run serve` builds the workbench database and serves the portal
-locally (demo account: `demo@example.com` / `password`). The root page is a
+locally. The seeder creates one account per subscription state
+(`demo@example.com` active, `seat@example.com` per-seat, `trial@example.com`,
+`cancelled@example.com`, `pastdue@example.com`, `expired@example.com`, and
+`free@example.com` without a subscription; every password is `password`), and
+the root page documents how to exercise each feature by hand and where the
+reference implementation for host applications lives. The root page is a
 sample index linking the selling flow (public plans, checkout, seller
 dashboard) and the buying flow (signup, payment-method registration,
 portal, invoices) in Blade and Inertia variants; the sample screens are

@@ -100,6 +100,7 @@ class SampleController extends Controller
             'interval' => ['required', 'string'],
             'terms_accepted' => ['sometimes', 'boolean'],
             'promotion_code' => ['nullable', 'string', 'max:255'],
+            'seat_quantity' => ['sometimes', 'integer', 'min:1'],
         ]);
 
         $user = $request->user();
@@ -127,6 +128,7 @@ class SampleController extends Controller
                 (bool) ($data['terms_accepted'] ?? false),
                 $key?->issue_id,
                 ($data['promotion_code'] ?? '') !== '' ? $data['promotion_code'] : null,
+                isset($data['seat_quantity']) ? (int) $data['seat_quantity'] : null,
             );
         } catch (BillingKeyRequired) {
             return redirect()->route('sparko.payment-method.show', $user)

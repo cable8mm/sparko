@@ -52,6 +52,64 @@ class WorkbenchServiceProvider extends ServiceProvider
                     'archived' => false,
                     'seat_pricing' => ['enabled' => false],
                 ],
+                [
+                    'id' => 'team',
+                    'name' => '팀',
+                    'description' => '좌석 단위로 과금되는 요금제입니다.',
+                    'prices' => ['monthly' => 4900, 'yearly' => 49000],
+                    'trial_days' => 7,
+                    'features' => [
+                        'included' => ['프로젝트 무제한', '팀 멤버 (좌석별)', '우선 지원'],
+                        'unavailable' => [],
+                    ],
+                    'options' => ['projects' => -1, 'team_members' => -1, 'priority_support' => true],
+                    'eligibility' => [],
+                    'incentive' => null,
+                    'archived' => false,
+                    'seat_pricing' => ['enabled' => true, 'unit_price' => 4900],
+                ],
+                [
+                    'id' => 'legacy',
+                    'name' => '레거시',
+                    'description' => '신규 가입이 중단된 요금제입니다.',
+                    'prices' => ['monthly' => 7900, 'yearly' => 79000],
+                    'trial_days' => 0,
+                    'features' => [
+                        'included' => ['프로젝트 10개'],
+                        'unavailable' => ['팀 멤버 초대', '우선 지원'],
+                    ],
+                    'options' => ['projects' => 10, 'team_members' => 0, 'priority_support' => false],
+                    'eligibility' => [],
+                    'incentive' => null,
+                    'archived' => true,
+                    'seat_pricing' => ['enabled' => false],
+                ],
+            ]);
+        }
+
+        if (empty($this->app['config']->get('discounts.codes'))) {
+            $this->app['config']->set('discounts.enabled', true);
+            $this->app['config']->set('discounts.codes', [
+                [
+                    'code' => 'WELCOME10',
+                    'type' => 'percentage',
+                    'value' => 10,
+                    'duration' => 'charges',
+                    'charges' => 3,
+                    'eligibility' => [],
+                    'active_from' => null,
+                    'active_until' => null,
+                ],
+                [
+                    'code' => 'SPARKO5000',
+                    'type' => 'fixed',
+                    'value' => 5000,
+                    'duration' => 'once',
+                    'charges' => null,
+                    'eligibility' => ['plan_ids' => ['pro']],
+                    'active_from' => null,
+                    'active_until' => null,
+                ],
             ]);
         }
     }

@@ -29,6 +29,7 @@ class SubscriptionStarter
         bool $termsAccepted,
         ?string $billingKeyIssueId,
         ?string $promotionCode = null,
+        ?int $seatQuantity = null,
     ): SparkoSubscription {
         if (! $billable instanceof Model) {
             throw new InvalidArgumentException('A billable entity must be an Eloquent model.');
@@ -60,13 +61,18 @@ class SubscriptionStarter
             }
         }
 
+        $seatPricing = $plan['seat_pricing'] ?? [];
+        $seats = is_array($seatPricing) && ($seatPricing['enabled'] ?? false) === true
+            ? max(1, $seatQuantity ?? 1)
+            : 1;
+
         $subscription = SparkoSubscription::query()->create([
             'billable_type' => $billable->getMorphClass(),
             'billable_id' => (string) $billable->getKey(),
             'plan_id' => $planId,
             'billing_interval' => $this->pricing->interval($plan),
-            'renewal_amount' => $this->pricing->amount($plan),
-            'seat_quantity' => 1,
+            'renewal_amount' => $this->pricing->amount($plan, $seats),
+            'seat_quantity' => $seats,
             'credit_balance' => 0,
             'billing_key_issue_id' => $billingKeyIssueId,
             'trial_ends_at' => $trialEndsAt,

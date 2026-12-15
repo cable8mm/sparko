@@ -3,7 +3,6 @@
 namespace Tests;
 
 use Cable8mm\LaravelPortone\PortOneServiceProvider;
-use Cable8mm\Sparko\Http\Middleware\EnsureActiveSubscription;
 use Cable8mm\Sparko\SparkoServiceProvider;
 use Illuminate\Foundation\Application;
 use Inertia\ServiceProvider as InertiaServiceProvider;
@@ -64,14 +63,8 @@ abstract class TestCase extends BaseTestCase
 
     protected function defineRoutes($router): void
     {
-        $router->get('/login', fn () => response('sign-in'))->name('login');
-
-        $router->middleware(['auth', EnsureActiveSubscription::class])
-            ->get('/member', fn () => response('member'))
-            ->name('member');
-
-        // Workbench sample screens (Blade and Inertia variants) run in the
-        // web middleware group, as they do when discovered by the CLI.
+        // The workbench routes provide /login and the gated /member sample,
+        // the same definitions the served workbench application uses.
         $router->middleware('web')->group(function (): void {
             require __DIR__.'/../workbench/routes/web.php';
         });

@@ -76,7 +76,7 @@
                         <dt class="sparko-row-label">다음 결제일</dt>
                         <dd class="sparko-row-value">{{ $formatter->date($subscription->next_charge_at) }}</dd>
                     </div>
-                    @if ((int) $subscription->seat_quantity > 1)
+                    @if ((int) $subscription->seat_quantity > 1 || ($currentPlan['seat_pricing']['enabled'] ?? false))
                         <div class="sparko-row">
                             <dt class="sparko-row-label">좌석 수</dt>
                             <dd class="sparko-row-value">{{ $subscription->seat_quantity }}개</dd>
@@ -95,6 +95,16 @@
                         </div>
                     @endif
                 </dl>
+
+                @if (($currentPlan['seat_pricing']['enabled'] ?? false) && $subscription->status !== 'CANCELLED')
+                    <form class="sparko-form sparko-seat-form" method="POST" action="{{ route('sparko.subscription.plan', $billable) }}" data-seat-change>
+                        @csrf
+                        <input type="hidden" name="plan_id" value="{{ $subscription->plan_id }}">
+                        <label class="sparko-field-label" for="sparko-seat-quantity">좌석 수</label>
+                        <input class="sparko-input sparko-seat-input" id="sparko-seat-quantity" type="number" name="seat_quantity" value="{{ $subscription->seat_quantity }}" min="1" required>
+                        <button class="sparko-button" type="submit" data-change-seats>좌석 변경</button>
+                    </form>
+                @endif
 
                 @if ($subscription->status === 'CANCELLED')
                     <form class="sparko-actions" method="POST" action="{{ route('sparko.subscription.resume', $billable) }}">
@@ -198,12 +208,20 @@
                                 <form class="sparko-actions" method="POST" action="{{ route('sparko.subscription.plan', $billable) }}">
                                     @csrf
                                     <input type="hidden" name="plan_id" value="{{ $plan['id'] }}">
+                                    @if ($plan['seat_pricing']['enabled'] ?? false)
+                                        <label class="sparko-field-label" for="sparko-seat-{{ $plan['id'] }}">좌석 수</label>
+                                        <input class="sparko-input sparko-seat-input" id="sparko-seat-{{ $plan['id'] }}" type="number" name="seat_quantity" value="1" min="1" required>
+                                    @endif
                                     <button class="sparko-button sparko-button--primary" type="submit" data-select-plan>요금제 변경</button>
                                 </form>
                             @else
                                 <form class="sparko-actions" method="POST" action="{{ route('sparko.subscription.store', $billable) }}">
                                     @csrf
                                     <input type="hidden" name="plan_id" value="{{ $plan['id'] }}">
+                                    @if ($plan['seat_pricing']['enabled'] ?? false)
+                                        <label class="sparko-field-label" for="sparko-seat-{{ $plan['id'] }}">좌석 수</label>
+                                        <input class="sparko-input sparko-seat-input" id="sparko-seat-{{ $plan['id'] }}" type="number" name="seat_quantity" value="1" min="1" required>
+                                    @endif
                                     <button class="sparko-button sparko-button--primary" type="submit" data-select-plan>선택하기</button>
                                 </form>
                             @endif

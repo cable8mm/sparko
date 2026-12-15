@@ -1,5 +1,6 @@
 <?php
 
+use Cable8mm\Sparko\Http\Middleware\EnsureActiveSubscription;
 use Illuminate\Support\Facades\Route;
 use Workbench\App\Http\Controllers\InertiaSampleController;
 use Workbench\App\Http\Controllers\LoginController;
@@ -24,6 +25,13 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/checkout/{plan}', [SampleController::class, 'checkout'])->name('sample.checkout');
     Route::post('/checkout', [SampleController::class, 'checkoutStore'])->name('sample.checkout.store');
     Route::get('/admin', [SampleController::class, 'admin'])->name('sample.admin');
+
+    // The subscription access gate sample: active subscribers pass, others
+    // are redirected to the portal (HTTP 402 for asynchronous requests).
+    // Try it as demo@example.com (subscribed) and free@example.com (not).
+    Route::middleware(EnsureActiveSubscription::class)
+        ->get('/member', fn () => response('member'))
+        ->name('member');
 });
 
 Route::get('/inertia/plans', [InertiaSampleController::class, 'plans'])->name('inertia.plans');
