@@ -2,8 +2,8 @@
 
 - PHP ^8.2
 - laravel/framework ^12.0 || ^13.0
-- cable8mm/laravel-portone ^0.8.0
-- cable8mm/portone-php ^0.8.0, installed through laravel-portone
+- cable8mm/laravel-portone ^0.10.0
+- cable8mm/portone-php ^0.12.0, installed through laravel-portone
 - inertiajs/inertia-laravel ^2.0 (dev-only, for the workbench Inertia sample screens)
 - orchestra/testbench ^10.0 || ^11.0
 - orchestra/workbench ^10.0 || ^11.0

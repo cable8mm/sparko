@@ -14,7 +14,7 @@ A complete example application lives in
 
 - PHP ^8.2
 - Laravel ^12.0 or ^13.0
-- `cable8mm/laravel-portone` ^0.8.0
+- `cable8mm/laravel-portone` ^0.10.0
 
 ## Installation
 
@@ -36,6 +36,19 @@ assets, then prints the remaining host steps:
 The portal is served at `/billing/{billable}` by default. Change the prefix with
 `SPARKO_PATH`, or replace `sparko.middleware` in `config/sparko.php` when the
 host application authenticates differently.
+
+When upgrading `cable8mm/laravel-portone` (for example from v0.8.x to v0.10.0),
+publish its migrations and run them before using card operations:
+
+```bash
+php artisan vendor:publish --tag=portone-migrations
+php artisan migrate
+```
+
+The v0.9.0 migration recreates the `portone_subscriptions` table (Sparko does
+not use that table; its own subscription records are unaffected) and adds the
+columns the billing-key deletion path reads. See the laravel-portone README's
+upgrade section for the full list of removed and renamed APIs.
 
 ## Configuration
 
