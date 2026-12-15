@@ -1,4 +1,4 @@
-export default function Plans({ plans }) {
+export default function Plans({ plans, isAuthenticated }) {
     return (
         <main className="sparko">
             <header className="sparko-header">
@@ -53,7 +53,11 @@ export default function Plans({ plans }) {
                                 {plan.prices.map((price) => (
                                     <a
                                         className="sparko-button sparko-button--primary"
-                                        href={`/inertia/checkout/${plan.id}?interval=${price.interval}`}
+                                        href={
+                                            isAuthenticated
+                                                ? `/inertia/checkout/${plan.id}?interval=${price.interval}`
+                                                : `/inertia/signup?plan=${plan.id}&interval=${price.interval}`
+                                        }
                                         key={price.interval}
                                     >
                                         {price.interval === 'yearly' ? '연간으로 시작하기' : '월간으로 시작하기'}

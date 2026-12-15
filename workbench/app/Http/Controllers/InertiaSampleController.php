@@ -33,6 +33,7 @@ class InertiaSampleController extends Controller
     {
         return Inertia::render('Sample/Plans', [
             'plans' => $this->planProps($catalog, $formatter),
+            'isAuthenticated' => auth()->check(),
         ]);
     }
 

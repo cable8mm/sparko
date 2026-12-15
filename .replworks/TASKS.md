@@ -215,7 +215,7 @@
     - The full test suite passes, Pint and PHPStan pass, and the Inertia bundle builds.
     - Unit tests pass.
 
-- [ ] T-023 Review SCR-002 and the workbench sample screens against the Design Brief
+- [x] T-023 Review SCR-002 and the workbench sample screens against the Design Brief
   - Satisfies: PRODUCT_SPEC.md Design Brief; User Interface (SCR-002)
   - External boundary: no
   - Acceptance criteria:
