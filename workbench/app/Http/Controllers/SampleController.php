@@ -36,7 +36,9 @@ class SampleController extends Controller
     public function plans(PlanCatalog $catalog, KoreanFormatter $formatter): View
     {
         return view('sample.plans', [
-            'plans' => array_values($catalog->all()),
+            // Archived plans are not sold on the public page; they stay
+            // visible inside the portal to their current subscribers.
+            'plans' => array_values(array_filter($catalog->all(), fn (array $plan): bool => ($plan['archived'] ?? false) !== true)),
             'formatter' => $formatter,
         ]);
     }

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 use Workbench\App\Models\User;
+use Workbench\Database\Seeders\DatabaseSeeder;
 
 class WorkbenchSampleTest extends TestCase
 {
@@ -26,13 +27,26 @@ class WorkbenchSampleTest extends TestCase
         config()->set('plans.plans', [
             $this->plan('basic', '베이직', 9900),
             $this->plan('pro', '프로', 19900),
+            $this->teamPlan(),
+            $this->plan('legacy', '레거시', 7900, archived: true),
         ]);
+        config()->set('discounts.enabled', true);
+        config()->set('discounts.codes', [[
+            'code' => 'WELCOME10',
+            'type' => 'percentage',
+            'value' => 10,
+            'duration' => 'charges',
+            'charges' => 3,
+            'eligibility' => [],
+            'active_from' => null,
+            'active_until' => null,
+        ]]);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function plan(string $id, string $name, int $price): array
+    private function plan(string $id, string $name, int $price, bool $archived = false): array
     {
         return [
             'id' => $id,
@@ -45,8 +59,19 @@ class WorkbenchSampleTest extends TestCase
             'options' => [],
             'eligibility' => [],
             'incentive' => null,
-            'archived' => false,
+            'archived' => $archived,
             'seat_pricing' => ['enabled' => false],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function teamPlan(): array
+    {
+        return [
+            ...$this->plan('team', '팀', 4900),
+            'seat_pricing' => ['enabled' => true, 'unit_price' => 4900],
         ];
     }
 
@@ -73,7 +98,7 @@ class WorkbenchSampleTest extends TestCase
     {
         $this->get('/inertia/plans')->assertInertia(fn (Assert $page) => $page
             ->component('Sample/Plans')
-            ->has('plans', 2)
+            ->has('plans', 3)
             ->where('plans.0.name', '베이직')
             ->where('isAuthenticated', false)
             ->etc());
@@ -208,6 +233,133 @@ class WorkbenchSampleTest extends TestCase
     public function test_the_seller_dashboard_requires_sign_in(): void
     {
         $this->get('/admin')->assertRedirect('/login');
+    }
+
+    public function test_the_seat_plan_checkout_applies_the_seat_quantity(): void
+    {
+        $user = User::factory()->create();
+        $this->issueKey($user);
+
+        $this->actingAs($user)->post('/checkout', [
+            'plan_id' => 'team',
+            'interval' => 'monthly',
+            'seat_quantity' => 3,
+        ])->assertRedirect(route('sparko.portal', $user));
+
+        $subscription = SparkoSubscription::query()->sole();
+        $this->assertSame(3, (int) $subscription->seat_quantity);
+        $this->assertSame(14700, (int) $subscription->renewal_amount);
+    }
+
+    public function test_the_inertia_checkout_shows_the_seat_plan_with_seat_pricing(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/inertia/checkout/team?interval=monthly')->assertInertia(fn (Assert $page) => $page
+            ->component('Sample/Checkout')
+            ->where('plan.name', '팀')
+            ->where('plan.seat_pricing.enabled', true)
+            ->where('plan.seat_pricing.unit_price', 4900)
+            ->etc());
+    }
+
+    public function test_the_inertia_seat_plan_checkout_applies_the_seat_quantity(): void
+    {
+        $user = User::factory()->create();
+        $this->issueKey($user);
+
+        $this->actingAs($user)->post('/inertia/checkout', [
+            'plan_id' => 'team',
+            'interval' => 'monthly',
+            'seat_quantity' => 2,
+        ])->assertRedirect(route('sparko.portal', $user));
+
+        $subscription = SparkoSubscription::query()->sole();
+        $this->assertSame(2, (int) $subscription->seat_quantity);
+        $this->assertSame(9800, (int) $subscription->renewal_amount);
+    }
+
+    public function test_the_member_gate_passes_for_a_subscriber(): void
+    {
+        $user = User::factory()->create();
+        $key = $this->issueKey($user);
+
+        SparkoSubscription::query()->create([
+            'billable_type' => $user->getMorphClass(),
+            'billable_id' => (string) $user->getKey(),
+            'plan_id' => 'pro',
+            'billing_interval' => 'monthly',
+            'renewal_amount' => 19900,
+            'seat_quantity' => 1,
+            'credit_balance' => 0,
+            'billing_key_issue_id' => $key->issue_id,
+            'next_charge_at' => CarbonImmutable::now()->addDays(19),
+            'status' => 'ACTIVE',
+        ]);
+
+        $this->actingAs($user)->get('/member')->assertOk()->assertSee('member');
+    }
+
+    public function test_the_member_gate_redirects_without_a_subscription(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/member')
+            ->assertRedirect(route('sparko.portal', $user));
+
+        $this->actingAs($user)->getJson('/member')->assertStatus(402);
+    }
+
+    public function test_the_portal_offers_seat_change_for_a_seat_plan(): void
+    {
+        $user = User::factory()->create();
+        $key = $this->issueKey($user);
+
+        SparkoSubscription::query()->create([
+            'billable_type' => $user->getMorphClass(),
+            'billable_id' => (string) $user->getKey(),
+            'plan_id' => 'team',
+            'billing_interval' => 'monthly',
+            'renewal_amount' => 14700,
+            'seat_quantity' => 3,
+            'credit_balance' => 0,
+            'billing_key_issue_id' => $key->issue_id,
+            'next_charge_at' => CarbonImmutable::now()->addDays(19),
+            'status' => 'ACTIVE',
+        ]);
+
+        $this->actingAs($user)->get(route('sparko.portal', $user))
+            ->assertOk()
+            ->assertSee('좌석 변경')
+            ->assertSee('3개');
+    }
+
+    public function test_the_seeder_prepares_the_manual_testing_accounts(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $demo = User::query()->where('email', 'demo@example.com')->firstOrFail();
+        $free = User::query()->where('email', 'free@example.com')->firstOrFail();
+
+        $key = BillingKey::query()
+            ->where('billable_type', $demo->getMorphClass())
+            ->where('billable_id', (string) $demo->getKey())
+            ->where('status', 'ISSUED')
+            ->first();
+
+        $this->assertNotNull($key);
+        $this->assertSame('bk-demo', $key->issue_id);
+
+        $subscription = SparkoSubscription::query()
+            ->where('billable_id', (string) $demo->getKey())
+            ->first();
+
+        $this->assertNotNull($subscription);
+        $this->assertSame('bk-demo', $subscription->billing_key_issue_id);
+
+        $this->assertDatabaseMissing('sparko_subscriptions', [
+            'billable_id' => (string) $free->getKey(),
+        ]);
     }
 
     private function issueKey(User $user): BillingKey

@@ -6,6 +6,7 @@ export default function Checkout({ plan, interval, amount, hasPaymentMethod, req
         interval,
         terms_accepted: false,
         promotion_code: '',
+        seat_quantity: 1,
     });
 
     const submit = (event) => {
@@ -52,6 +53,22 @@ export default function Checkout({ plan, interval, amount, hasPaymentMethod, req
                 </dl>
 
                 <form onSubmit={submit}>
+                    {plan.seat_pricing?.enabled && (
+                        <div className="sparko-field">
+                            <label className="sparko-field-label" htmlFor="seat-quantity">좌석 수</label>
+                            <input
+                                className="sparko-input"
+                                id="seat-quantity"
+                                type="number"
+                                min="1"
+                                value={form.data.seat_quantity}
+                                onChange={(event) => form.setData('seat_quantity', Number(event.target.value))}
+                                required
+                            />
+                            {form.errors.seat_quantity && <p className="sparko-status sparko-status--error">{form.errors.seat_quantity}</p>}
+                        </div>
+                    )}
+
                     <div className="sparko-field">
                         <label className="sparko-field-label" htmlFor="promotion-code">쿠폰 코드 (선택)</label>
                         <input
