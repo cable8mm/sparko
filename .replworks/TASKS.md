@@ -1,6 +1,6 @@
 - [x] T-001 Project foundation
   - Satisfies: TECH_STACK.md
-  - External boundary: no
+  - External boundary: yes
   - Acceptance criteria:
     - The selected Laravel and package versions install together from composer.lock.
     - Plan configuration, queue, scheduler, atomic-lock cache, mail, and frontend build are configured.
@@ -166,7 +166,7 @@
     - Unit tests pass.
 
 - [x] T-018 Extract Sparko into an installable package
-  - Satisfies: TECH_STACK.md sections 2, 3, and 6
+  - Satisfies: PRODUCT_SPEC.md Constraints (installable Laravel feature); TECH_STACK.md sections 2, 3, and 6
   - External boundary: no
   - Acceptance criteria:
     - The package is a Composer library whose service provider registers routes, views, migrations, configuration, and portal assets from the package directories.
@@ -176,7 +176,7 @@
     - Unit tests pass.
 
 - [x] T-019 Create the sparko-example application
-  - Satisfies: TECH_STACK.md section 6
+  - Satisfies: PRODUCT_SPEC.md Portal integration and discounts (FR-027); TECH_STACK.md section 6
   - External boundary: no
   - Acceptance criteria:
     - A fresh host application installs the package from a Composer repository and passes sparko:install without editing package files.
@@ -206,11 +206,30 @@
     - Unit tests pass.
 
 - [x] T-022 Workbench sample screens for selling and buying in Blade and Inertia variants
-  - Satisfies: TECH_STACK.md sections 1, 2, and 4
+  - Satisfies: PRODUCT_SPEC.md User Interface (SCR-001, SCR-002); TECH_STACK.md sections 1, 2, and 4
   - External boundary: no
   - Acceptance criteria:
     - The workbench application presents a sample index linking the selling flow (public plans, checkout confirmation, seller dashboard) and the buying flow (signup, payment-method registration, portal, invoices) in both Blade and Inertia variants.
     - The Blade and Inertia variants submit through the same sample controllers' validation and the package subscription/payment-method endpoints; the distributed package screens themselves stay Blade-only.
     - Seeded workbench data (sample plans, a subscribed demo user with payments) makes every sample screen non-empty.
     - The full test suite passes, Pint and PHPStan pass, and the Inertia bundle builds.
+    - Unit tests pass.
+
+- [ ] T-023 Review SCR-002 and the workbench sample screens against the Design Brief
+  - Satisfies: PRODUCT_SPEC.md Design Brief; User Interface (SCR-002)
+  - External boundary: no
+  - Acceptance criteria:
+    - SCR-002 and every workbench sample screen present their defined elements with layout, visual design, and copy following PRODUCT_SPEC.md Design Brief.
+    - Every test that exists before this task passes unchanged.
+    - No behavior defined in PRODUCT_SPEC.md changes.
+    - Unit tests pass.
+
+- [ ] T-024 Create the sparko-starter repository
+  - Satisfies: PRODUCT_SPEC.md Constraints (installable Laravel feature); TECH_STACK.md section 6
+  - External boundary: no
+  - Acceptance criteria:
+    - composer create-project cable8mm/sparko-starter produces a runnable Laravel application that installs cable8mm/sparko from a Composer repository.
+    - The starter application passes sparko:install and serves the portal for a billable entity with seeded plans without editing package files.
+    - The starter application's own test suite passes after a fresh dependency install.
+    - The starter application contains no copy of package source.
     - Unit tests pass.
