@@ -82,8 +82,10 @@ class InertiaSampleController extends Controller
         $user = $request->user();
         \assert($user instanceof User);
 
+        $planProps = $this->planProps($catalog, $formatter, $entry);
+
         return Inertia::render('Sample/Checkout', [
-            'plan' => $this->planProps($catalog, $formatter, $entry),
+            'plan' => $planProps[0],
             'interval' => $interval,
             'amount' => $formatter->currency((int) $entry['prices'][$interval]),
             'hasPaymentMethod' => $this->currentKey($user) !== null,
@@ -171,7 +173,11 @@ class InertiaSampleController extends Controller
      */
     private function planProps(PlanCatalog $catalog, KoreanFormatter $formatter, ?array $only = null): array
     {
-        $plans = $only !== null ? [$only] : array_values($catalog->all());
+        // Archived plans are not sold on the public page; they stay visible
+        // inside the portal to their current subscribers.
+        $plans = $only !== null
+            ? [$only]
+            : array_values(array_filter($catalog->all(), fn (array $plan): bool => ($plan['archived'] ?? false) !== true));
 
         return array_map(function (array $plan) use ($formatter): array {
             $prices = [];
@@ -192,6 +198,7 @@ class InertiaSampleController extends Controller
                 'trial_days' => $plan['trial_days'] ?? null,
                 'incentive' => $plan['incentive'] ?? null,
                 'features' => $plan['features'] ?? ['included' => [], 'unavailable' => []],
+                'seat_pricing' => $plan['seat_pricing'] ?? ['enabled' => false],
             ];
         }, $plans);
     }
