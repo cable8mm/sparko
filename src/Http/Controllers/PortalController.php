@@ -375,6 +375,7 @@ class PortalController extends Controller
             'terms_accepted' => ['sometimes', 'boolean'],
             'billing_key_issue_id' => ['nullable', 'string'],
             'promotion_code' => ['nullable', 'string'],
+            'seat_quantity' => ['sometimes', 'integer', 'min:1'],
         ]);
 
         $subscription = $starter->start(
@@ -384,6 +385,7 @@ class PortalController extends Controller
             (bool) ($data['terms_accepted'] ?? false),
             $data['billing_key_issue_id'] ?? null,
             $data['promotion_code'] ?? null,
+            isset($data['seat_quantity']) ? (int) $data['seat_quantity'] : null,
         );
 
         $trialEndsAt = $subscription->getRawOriginal('trial_ends_at');

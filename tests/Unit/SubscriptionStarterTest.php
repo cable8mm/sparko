@@ -98,6 +98,34 @@ class SubscriptionStarterTest extends TestCase
         app(SubscriptionStarter::class)->start($user, app(PlanCatalog::class), 'missing', false, null);
     }
 
+    public function test_a_per_seat_subscription_starts_with_the_chosen_seat_quantity(): void
+    {
+        config()->set('plans.plans', [$this->plan([
+            'trial_days' => 0,
+            'seat_pricing' => ['enabled' => true, 'unit_price' => 1000],
+        ])]);
+        $user = User::factory()->create();
+        $issueId = $this->confirmedKey($user);
+
+        $subscription = app(SubscriptionStarter::class)->start($user, app(PlanCatalog::class), 'pro', false, $issueId, null, 3);
+
+        $this->assertSame(3, (int) $subscription->seat_quantity);
+        $this->assertSame(3000, (int) $subscription->renewal_amount);
+        $this->assertSame('ACTIVE', $subscription->status);
+    }
+
+    public function test_a_non_seat_plan_ignores_the_seat_quantity(): void
+    {
+        config()->set('plans.plans', [$this->plan(['trial_days' => 0])]);
+        $user = User::factory()->create();
+        $issueId = $this->confirmedKey($user);
+
+        $subscription = app(SubscriptionStarter::class)->start($user, app(PlanCatalog::class), 'pro', false, $issueId, null, 5);
+
+        $this->assertSame(1, (int) $subscription->seat_quantity);
+        $this->assertSame(10000, (int) $subscription->renewal_amount);
+    }
+
     public function test_a_subscription_without_trial_starts_active(): void
     {
         config()->set('plans.plans', [$this->plan(['trial_days' => 0])]);

@@ -9,6 +9,61 @@ if (mount) {
     createRoot(mount).render(<div data-sparko-portal />);
 }
 
+// The portal action endpoints answer JSON. Intercept their forms so a
+// manual test reloads the portal with the new state instead of landing on
+// a raw JSON page; without JavaScript the forms still submit normally.
+const portalActions = document.querySelectorAll(
+    'form[action*="/subscription/cancel"], form[action*="/subscription/resume"], form[action*="/subscription/plan"], form[action*="/subscription"], form[action*="/discount"]',
+);
+
+portalActions.forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const button = form.querySelector('button[type="submit"]');
+        let status = form.parentElement?.querySelector('[data-sparko-action-status]');
+
+        if (!status) {
+            status = document.createElement('p');
+            status.dataset.sparkoActionStatus = '';
+            status.setAttribute('role', 'status');
+            status.className = 'sparko-status';
+            form.after(status);
+        }
+
+        if (button) {
+            button.disabled = true;
+        }
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new FormData(form),
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                const payload = await response.json().catch(() => null);
+                const errors = payload?.errors ? Object.values(payload.errors).flat() : [];
+                throw new Error(errors[0] ?? payload?.message ?? '요청을 처리하지 못했습니다.');
+            }
+
+            window.location.reload();
+        } catch (error) {
+            status.textContent = error instanceof Error ? error.message : '요청을 처리하지 못했습니다.';
+            status.className = 'sparko-status sparko-status--error';
+
+            if (button) {
+                button.disabled = false;
+            }
+        }
+    });
+});
+
 const paymentMethod = document.getElementById('sparko-payment-method');
 
 if (paymentMethod) {

@@ -28,7 +28,6 @@ workbench:
     - create-sqlite-db
     - db-wipe
     - migrate-fresh
-    - db:seed
   assets:
     - laravel-assets
     - sparko-assets

@@ -30,7 +30,12 @@
             </div>
             <div class="sparko-row">
                 <dt class="sparko-row-label">금액</dt>
-                <dd class="sparko-row-value">{{ $formatter->currency((int) $amount) }}</dd>
+                <dd class="sparko-row-value">
+                    {{ $formatter->currency((int) $amount) }}
+                    @if ($plan['seat_pricing']['enabled'] ?? false)
+                        <span class="sparko-muted-text">(좌석당 {{ $formatter->currency((int) $plan['seat_pricing']['unit_price']) }})</span>
+                    @endif
+                </dd>
             </div>
             <div class="sparko-row">
                 <dt class="sparko-row-label">결제 수단</dt>
@@ -48,6 +53,16 @@
             @csrf
             <input type="hidden" name="plan_id" value="{{ $plan['id'] }}">
             <input type="hidden" name="interval" value="{{ $interval }}">
+
+            @if ($plan['seat_pricing']['enabled'] ?? false)
+                <div class="sparko-field">
+                    <label class="sparko-field-label" for="seat-quantity">좌석 수</label>
+                    <input class="sparko-input" id="seat-quantity" type="number" name="seat_quantity" value="{{ old('seat_quantity', 1) }}" min="1" required>
+                    @error('seat_quantity')
+                        <p class="sparko-status sparko-status--error">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
 
             <div class="sparko-field">
                 <label class="sparko-field-label" for="promotion-code">쿠폰 코드 (선택)</label>
