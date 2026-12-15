@@ -1,6 +1,6 @@
 ## Purpose
 
-- Define a Laravel subscription billing portal that implements the customer-facing billing features documented by the latest Laravel Spark documentation, adapted for PortOne V2 and Korean customers.
+- Define a Laravel subscription billing portal that implements the customer-facing billing features documented by the latest Laravel Spark documentation, adapted for Korean customers.
 - Define plan configuration, subscription management, payment-method management, payment documents, and the subscriber portal.
 - Portal: the subscriber-facing billing experience.
 
@@ -9,7 +9,7 @@
 - Korean PG integrations require the application to schedule each recurring charge using an issued billing key.
 - Renewal scheduling, retries, cancellation, and duplicate-charge prevention must be coordinated by the application.
 - Laravel Spark supports subscription billing portals, but its supported payment providers are Stripe and Paddle.
-- Korean social login providers are needed by the target applications.
+- The host application owns sign-in, including any social login providers it chooses.
 
 ## Product Goals
 
@@ -51,7 +51,7 @@
 ## Constraints
 
 - Supported host: Laravel application using a billable model selected by the integrator.
-- Payment provider: PortOne V2 through cable8mm/laravel-portone.
+- Payment provider: PortOne V2.
 - Currency: KRW for the initial release.
 - Payment method: card billing key for the initial release.
 - The billing portal is an installable Laravel feature and must not require the host application to use a particular starter kit.
@@ -62,7 +62,7 @@
 ## External Systems
 
 - PortOne V2: billing-key issue, confirmation and deletion; billing-key charges; payment lookup; payment cancellation; webhook delivery; receipt URL.
-- Kakao, Naver, Google, and Apple: sign-in assertions, provided by the host application's configured identity integration.
+- Host identity integration: completed sign-in assertions provided by the host application.
 - Email delivery: configured by the host Laravel application.
 - PG merchant approval: completed by the integrator's organization before PortOne charges can be made.
 - Provider reviews: completed by the integrator's organization before the relevant social sign-in provider can be used.
@@ -81,11 +81,12 @@
   - EL-005 Resume action: reverses a scheduled cancellation before period end. User action: resume the subscription.
   - EL-006 Terms acceptance: shown and required before starting a subscription only when configured.
   - EL-007 Seat quantity: current quantity, unit price, and prorated adjustment when the configured plan is per-seat.
-  - EL-008 Promotion code: entry and validation feedback when discounts are enabled.
+  - EL-008 Promotion code: opens SCR-005 when discounts are enabled. User action: open promotion code entry.
   - EL-009 Return action: navigates to the configured host-application destination.
 - States: no subscription, trial, active, cancellation scheduled, past due, expired, loading, and error.
 - Navigation:
   - plan selection without an issued billing key -> SCR-002.
+  - EL-008 activation -> SCR-005.
   - EL-009 activation -> the configured host-application destination.
 - Interactions:
   - plan selection with an issued billing key -> the subscription flow starts.
@@ -94,7 +95,7 @@
   - an eligible plan switch -> the change applies immediately, prorates the remaining period, and preserves the billing anchor and remaining trial.
   - a failed adjustment charge -> the existing plan remains in place.
   - an archived plan selection -> selection is rejected for a new subscription while the plan remains visible to current subscribers.
-  - EL-008 validation success -> the configured discount applies to eligible future subscription charges.
+  - an applied promotion code (SCR-005) -> the configured discount applies to eligible future subscription charges.
 
 ### SCR-002 Payment method and billing details
 
@@ -274,26 +275,26 @@
 
 ## Acceptance Criteria
 
-- AC-001: The configured billable entity can open the portal after sign-in; another entity's data is never exposed.
-- AC-002: Monthly and yearly prices, descriptions, trial terms, features, incentives, and archived status are shown; archived plans remain visible to current subscribers but cannot be newly selected.
-- AC-003: Invalid plans and ineligible subscriptions cannot be charged.
-- AC-004: A billing key is registered only after PortOne confirms it, and masked details are displayed.
-- AC-005: A subscription starts with the selected plan after the approved trial and billing-key conditions are met.
-- AC-006: A subscriber can view the current plan, period, next payment, and seat quantity where applicable.
-- AC-007: A plan switch is immediate, eligible, prorated, preserves the billing anchor and trial, and applies only after a required charge succeeds.
-- AC-008: Seat changes apply immediately with prorated charges or credits; quantity cannot fall below one.
-- AC-009: Billing-key replacement changes the key used for future renewals; an in-use key cannot be removed.
-- AC-010: Trials use a five-day default, allow configured overrides and upfront key collection, and honor configured repeat-trial restrictions.
-- AC-011: At renewal, one charge is made for the configured amount and period; the same period is never charged twice.
-- AC-012: Failed renewals follow the configured retry schedule, appear in history, and eventually reach the terminal expired state.
-- AC-013: A repeated PortOne webhook does not repeat payment or subscription state changes.
-- AC-014: Every successful charge appears in payment history with a downloadable PDF invoice and associated PortOne receipt when available.
-- AC-015: Enabled invoice emails are sent to the configured invoice destination, or to the billable email when no custom destination is configured.
-- AC-016: Cancellation takes effect at period end without an automatic refund; cancellation can be resumed before then.
-- AC-017: Configured terms must be accepted before starting a subscription.
-- AC-018: The active plan exposes its configured machine-readable options, and the route access gate allows active subscribers while redirecting page requests and returning 402 for asynchronous requests without an active subscription.
-- AC-019: A plan with included and unavailable features displays the two groups distinctly.
-- AC-020: A valid promotion code applies its fixed or percentage discount for the configured duration to a new or existing subscription; only one discount is active, and invalid, expired, or ineligible codes do not change billing state.
-- AC-021: The portal works alongside a host application using a different frontend stack, returns to the configured host destination, and presents Korean UI with KRW and Korean date formatting.
-- AC-022: Deleting a billable entity ends its recurring subscription before deletion and creates no later renewal charge.
-- AC-023: Enabled failed-renewal notices are sent to the billable entity's billing email after a failed renewal.
+- AC-001: The configured billable entity can open the portal after sign-in; another entity's data is never exposed. (FR-001, FR-003; SCR-001)
+- AC-002: Monthly and yearly prices, descriptions, trial terms, features, incentives, and archived status are shown; archived plans remain visible to current subscribers but cannot be newly selected. (FR-004, FR-005; SCR-001)
+- AC-003: Invalid plans and ineligible subscriptions cannot be charged. (FR-006; SCR-001)
+- AC-004: A billing key is registered only after PortOne confirms it, and masked details are displayed. (FR-011; SCR-002)
+- AC-005: A subscription starts with the selected plan after the approved trial and billing-key conditions are met. (FR-008, FR-014; SCR-001)
+- AC-006: A subscriber can view the current plan, period, next payment, and seat quantity where applicable. (FR-015; SCR-001)
+- AC-007: A plan switch is immediate, eligible, prorated, preserves the billing anchor and trial, and applies only after a required charge succeeds. (FR-007, FR-035; SCR-001)
+- AC-008: Seat changes apply immediately with prorated charges or credits; quantity cannot fall below one. (FR-009; SCR-001, SCR-002)
+- AC-009: Billing-key replacement changes the key used for future renewals; an in-use key cannot be removed. (FR-012, FR-013; SCR-002)
+- AC-010: Trials use a five-day default, allow configured overrides and upfront key collection, and honor configured repeat-trial restrictions. (FR-008, FR-041; SCR-001)
+- AC-011: At renewal, one charge is made for the configured amount and period; the same period is never charged twice. (FR-016, FR-018; SCR-003)
+- AC-012: Failed renewals follow the configured retry schedule, appear in history, and eventually reach the terminal expired state. (FR-017; SCR-003)
+- AC-013: A repeated PortOne webhook does not repeat payment or subscription state changes. (FR-019)
+- AC-014: Every successful charge appears in payment history with a downloadable PDF invoice and associated PortOne receipt when available. (FR-020, FR-021, FR-039; SCR-003, SCR-004)
+- AC-015: Enabled invoice emails are sent to the configured invoice destination, or to the billable email when no custom destination is configured. (FR-022, FR-040; SCR-003)
+- AC-016: Cancellation takes effect at period end without an automatic refund; cancellation can be resumed before then. (FR-024, FR-025, FR-026; SCR-001)
+- AC-017: Configured terms must be accepted before starting a subscription. (FR-010; SCR-001)
+- AC-018: The active plan exposes its configured machine-readable options, and the route access gate allows active subscribers while redirecting page requests and returning 402 for asynchronous requests without an active subscription. (FR-028, FR-029)
+- AC-019: A plan with included and unavailable features displays the two groups distinctly. (FR-030; SCR-001)
+- AC-020: A valid promotion code applies its fixed or percentage discount for the configured duration to a new or existing subscription; only one discount is active, and invalid, expired, or ineligible codes do not change billing state. (FR-031, FR-036, FR-037, FR-038; SCR-001, SCR-005)
+- AC-021: The portal works alongside a host application using a different frontend stack, returns to the configured host destination, and presents Korean UI with KRW and Korean date formatting. (FR-027, FR-033; SCR-001)
+- AC-022: Deleting a billable entity ends its recurring subscription before deletion and creates no later renewal charge. (FR-032, FR-043)
+- AC-023: Enabled failed-renewal notices are sent to the billable entity's billing email after a failed renewal. (FR-017, FR-023; SCR-003)

@@ -16,6 +16,7 @@
 - Charge: a payment record for a subscription period or renewal attempt.
 - Payment event: an externally delivered or synchronously confirmed outcome for a charge.
 - Payment credential: the confirmed reusable payment credential held by the payment method manager.
+- Billing contact details: the saved billing name, billing email, optional billing address, and optional custom invoice email destination for a billable entity.
 - Payment document: the invoice or hosted payment receipt associated with a successful charge.
 - Cancellation: a scheduled stop at the end of the current period.
 - Plan switch: a change from the current plan to another eligible configured plan.
@@ -113,10 +114,10 @@
 
 ### Payment Method Manager
 
-- Responsibilities: register a billing key only after provider confirmation; replace the key used for future charges; block removal while a subscription depends on it; supply masked card details.
-- Inputs: enrollment result; replacement and removal requests; subscription state.
-- Outputs: billing-key reference; masked card details; removal decision.
-- Ownership boundaries: owns billing-key references; does not expose the plaintext key.
+- Responsibilities: register a billing key only after provider confirmation; replace the key used for future charges; block removal while a subscription depends on it; supply masked card details; own the saved billing contact details and supply mail destinations from them.
+- Inputs: enrollment result; replacement and removal requests; subscription state; billing contact field values.
+- Outputs: billing-key reference; masked card details; removal decision; invoice and billing mail destinations.
+- Ownership boundaries: owns billing-key references and billing contact details; does not expose the plaintext key.
 
 ### Renewal Scheduler
 
@@ -141,7 +142,7 @@
 
 ### Billing Notifier
 
-- Responsibilities: send invoice documents and failed-renewal notices when configured; use the billable entity's email or the configured invoice email destination.
+- Responsibilities: send invoice documents and failed-renewal notices when configured; use the destination supplied from the saved billing contact details, falling back to the billable entity's configured email.
 - Inputs: invoice availability; failed-renewal outcomes; configured destinations.
 - Outputs: delivery outcomes.
 - Ownership boundaries: does not own invoice contents or subscription state.
@@ -170,6 +171,7 @@
 - Cancellation, resume, plan switch, and seat updates -> Subscription Manager and Seat Calculator under approved policies.
 - Protected host route -> Entitlement Gate -> active subscription and plan options -> allow, redirect, or asynchronous payment-required response.
 - Promotion code -> Discount Manager -> validation and subscription discount -> charge calculation.
+- Billing contact fields -> Payment Method Manager -> mail destinations -> Billing Notifier.
 - Billable entity deletion -> Subscription Manager ends recurring subscription -> entity deletion proceeds.
 
 ## Architectural Rules
@@ -204,9 +206,8 @@
 ## Non-Goals
 
 - A generic payment-provider adapter layer.
-- Provider-specific tax calculation or tax-document issuance.
-- Team invitations and general membership permissions.
-- A hosted API or SDK product.
+- A second subscription-state owner outside the Subscription Manager.
+- Runtime selection among multiple configured billable entity types.
 
 ## Architectural Invariants
 
