@@ -75,6 +75,17 @@ class WorkbenchSampleTest extends TestCase
             ->component('Sample/Plans')
             ->has('plans', 2)
             ->where('plans.0.name', '베이직')
+            ->where('isAuthenticated', false)
+            ->etc());
+    }
+
+    public function test_the_inertia_plans_page_knows_a_signed_in_visitor(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/inertia/plans')->assertInertia(fn (Assert $page) => $page
+            ->component('Sample/Plans')
+            ->where('isAuthenticated', true)
             ->etc());
     }
 
