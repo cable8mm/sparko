@@ -224,7 +224,7 @@
     - No behavior defined in PRODUCT_SPEC.md changes.
     - Unit tests pass.
 
-- [ ] T-024 Create the sparko-starter repository
+- [x] T-024 Create the sparko-starter repository
   - Satisfies: PRODUCT_SPEC.md Constraints (installable Laravel feature); TECH_STACK.md section 6
   - External boundary: no
   - Acceptance criteria:
