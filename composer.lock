@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f4602c2051be4d6bbae9e50cb2913c5b",
+    "content-hash": "4f52f275d68932635ce0f2254bc83de2",
     "packages": [
         {
             "name": "brick/math",
@@ -69,20 +69,20 @@
         },
         {
             "name": "cable8mm/laravel-portone",
-            "version": "v0.8.0",
+            "version": "v0.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cable8mm/laravel-portone.git",
-                "reference": "2b9a0be940f9e9e0b13ffc5334ac8d7495c65040"
+                "reference": "bc3ba6612ceb4b516e0a9579d431e4999dcdc99d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cable8mm/laravel-portone/zipball/2b9a0be940f9e9e0b13ffc5334ac8d7495c65040",
-                "reference": "2b9a0be940f9e9e0b13ffc5334ac8d7495c65040",
+                "url": "https://api.github.com/repos/cable8mm/laravel-portone/zipball/bc3ba6612ceb4b516e0a9579d431e4999dcdc99d",
+                "reference": "bc3ba6612ceb4b516e0a9579d431e4999dcdc99d",
                 "shasum": ""
             },
             "require": {
-                "cable8mm/portone-php": "^0.8.0",
+                "cable8mm/portone-php": "^0.12.0",
                 "illuminate/console": "^12.0 || ^13.0",
                 "illuminate/database": "^12.0 || ^13.0",
                 "illuminate/http": "^12.0 || ^13.0",
@@ -119,23 +119,23 @@
             "description": "Laravel package for PortOne payments.",
             "support": {
                 "issues": "https://github.com/cable8mm/laravel-portone/issues",
-                "source": "https://github.com/cable8mm/laravel-portone/tree/v0.8.0"
+                "source": "https://github.com/cable8mm/laravel-portone/tree/v0.10.0"
             },
-            "time": "2026-11-17T20:20:30+00:00",
-            "published-time": "2026-11-17T20:20:49+00:00"
+            "time": "2026-12-14T16:05:01+00:00",
+            "published-time": "2026-12-14T16:07:59+00:00"
         },
         {
             "name": "cable8mm/portone-php",
-            "version": "v0.8.0",
+            "version": "v0.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cable8mm/portone-php.git",
-                "reference": "bd7e2c37d82a1c8e0fb5416150b7c3b90b783e4a"
+                "reference": "5f493669d85fd3fc7baa9b17b97ee56aba0a2248"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cable8mm/portone-php/zipball/bd7e2c37d82a1c8e0fb5416150b7c3b90b783e4a",
-                "reference": "bd7e2c37d82a1c8e0fb5416150b7c3b90b783e4a",
+                "url": "https://api.github.com/repos/cable8mm/portone-php/zipball/5f493669d85fd3fc7baa9b17b97ee56aba0a2248",
+                "reference": "5f493669d85fd3fc7baa9b17b97ee56aba0a2248",
                 "shasum": ""
             },
             "require": {
@@ -162,10 +162,10 @@
             "description": "PortOne V2 server SDK for PHP.",
             "support": {
                 "issues": "https://github.com/cable8mm/portone-php/issues",
-                "source": "https://github.com/cable8mm/portone-php/tree/v0.8.0"
+                "source": "https://github.com/cable8mm/portone-php/tree/v0.12.0"
             },
-            "time": "2026-11-17T01:51:44+00:00",
-            "published-time": "2026-11-17T01:51:59+00:00"
+            "time": "2026-12-14T12:12:41+00:00",
+            "published-time": "2026-12-14T12:12:56+00:00"
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
